@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="AplicativoMAUI.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:AplicativoMAUI"
+    xmlns:views="clr-namespace:AplicativoMAUI.Views"
+    Title="AplicativoMAUI">
+
+    <!--<ShellContent
+        Title="Home"
+        ContentTemplate="{DataTemplate local:MainPage}"
+        Route="MainPage" />-->
+
+    <FlyoutItem FlyoutDisplayOptions="AsMultipleItems">
+        <Tab Title="Clima" Icon="pouco_nublado.png">
+            <ShellContent ContentTemplate="{DataTemplate views:ViewClima}"/>
+        </Tab>
+    </FlyoutItem>
+</Shell>
