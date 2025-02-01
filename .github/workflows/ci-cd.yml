@@ -23,15 +23,15 @@ jobs:
               run: |
                   dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
 
-            - name: Assinar APK/AAB
-              run: |
-                $keystore = [System.Convert]::FromBase64String("${{ secrets.KEYSTORE_BASE64 }}")
-                [IO.File]::WriteAllBytes("appkey.keystore", $keystore)
-                jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 `
-                  -keystore appkey.keystore `
-                  -storepass "${{ secrets.KEYSTORE_PASSWORD }}" `
-                  -keypass "${{ secrets.KEY_ALIAS_PASSWORD }}" `
-                  ./bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab MauiApp
+            # - name: Assinar APK/AAB
+            #   run: |
+            #     $keystore = [System.Convert]::FromBase64String("${{ secrets.KEYSTORE_BASE64 }}")
+            #     [IO.File]::WriteAllBytes("appkey.keystore", $keystore)
+            #     jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 `
+            #       -keystore appkey.keystore `
+            #       -storepass "${{ secrets.KEYSTORE_PASSWORD }}" `
+            #       -keypass "${{ secrets.KEY_ALIAS_PASSWORD }}" `
+            #       ./bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab MauiApp
 
             - name: Upload para Google Play
               run: |
