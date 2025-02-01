@@ -23,10 +23,13 @@ jobs:
             #   run: |
             #       dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
 
-            - name: Instalar Google Cloud SDK
+            - name: Instalar Google Cloud SDK no GitHub Actions
               run: |
-                choco install google-cloud-sdk
-                gcloud --version
+                Invoke-WebRequest -Uri https://dl.google.com/dl/cloudsdk/channels/rapid/GoogleCloudSDKInstaller.exe -OutFile GoogleCloudSDKInstaller.exe
+                Start-Process -FilePath .\GoogleCloudSDKInstaller.exe -ArgumentList "/S" -NoNewWindow -Wait
+                $env:Path += ";C:\Program Files\Google\Cloud SDK\google-cloud-sdk\bin"
+                gcloud --version  # Verifica se foi instalado corretamente
+              shell: pwsh
 
             # - name: Assinar APK/AAB
             #   run: |
