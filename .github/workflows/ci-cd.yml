@@ -13,19 +13,15 @@ jobs:
             - name: Clonar Repositório
               uses: actions/checkout@v3
 
-            # - name: Instalar .NET SDK e MAUI
-            #   run: |
-            #     choco install dotnet-sdk --version 8.0
-            #     dotnet --version
-            #     dotnet workload install maui
-            
-            - name: Instalar Google Cloud SDK
+            - name: Instalar .NET SDK e MAUI
               run: |
-                choco install google-cloud-sdk
+                choco install dotnet-sdk --version 8.0
+                dotnet --version
+                dotnet workload install maui
 
-            # - name: Build do App MAUI (Android)
-            #   run: |
-            #       dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
+            - name: Build do App MAUI (Android)
+              run: |
+                  dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
 
             # - name: Assinar APK/AAB
             #   run: |
@@ -37,8 +33,8 @@ jobs:
             #       -keypass "${{ secrets.KEY_ALIAS_PASSWORD }}" `
             #       ./bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab MauiApp
 
-            - name: Upload para Google Play
-              run: |
-                echo "${{ secrets.GCP_SERVICE_ACCOUNT }}" > service-account.json
-                gcloud auth activate-service-account --key-file=service-account.json
-                gcloud --quiet beta androidapps bundles upload \ --package="com.companyname.aplicativomaui" \ --bundle="bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab" \ --track="internal"
+            # - name: Upload para Google Play
+            #   run: |
+            #     echo "${{ secrets.GCP_SERVICE_ACCOUNT }}" > service-account.json
+            #     gcloud auth activate-service-account --key-file=service-account.json
+            #     gcloud --quiet beta androidapps bundles upload \ --package="com.companyname.aplicativomaui" \ --bundle="bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab" \ --track="internal"
