@@ -26,10 +26,7 @@ jobs:
             - name: Assinar APK/AAB
               run: |
                   echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > appkey.keystore
-                  jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
-                  -keystore appkey.keystore -storepass "${{ secrets.KEYSTORE_PASSWORD }}" \
-                  -keypass "${{ secrets.KEY_ALIAS_PASSWORD }}" \
-                  bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab
+                  cmd /C "jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore appkey.keystore -storepass ${ { secrets.KEYSTORE_PASSWORD }} -keypass ${ { secrets.KEY_ALIAS_PASSWORD }} ./bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab MauiApp"
 
             - name: Upload para Google Play
               run: |
