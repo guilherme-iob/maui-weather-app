@@ -50,6 +50,13 @@ jobs:
                   gcloud config set project vaulted-sector-382620
               shell: pwsh
 
+            - name: Definir variável CLOUDSDK_PYTHON para evitar erro
+              run: |
+                FOR /F "delims=" %i in ('"C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd" components copy-bundled-python') DO (
+                  SET CLOUDSDK_PYTHON=%i
+                )
+              shell: cmd
+
             - name: Verificar a instalação do gcloud
               run: gcloud version
               shell: pwsh
