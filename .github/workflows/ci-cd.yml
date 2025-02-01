@@ -15,10 +15,12 @@ jobs:
 
             - name: Instalar .NET SDK e MAUI
               run: |
-                  sudo apt-get update
-                  sudo apt-get install -y dotnet-sdk-8.0
-                  dotnet --version
-                  dotnet workload install maui
+                sudo apt-get update
+                sudo apt-get install -y dotnet-sdk-8.0
+                sudo apt-get install -y libunwind8
+                sudo apt-get install -y libssl-dev
+                dotnet --version
+                dotnet workload install maui --skip-manifest-update
 
             - name: Build do App MAUI (Android)
               run: |
