@@ -39,6 +39,11 @@ jobs:
                   echo "C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8
               shell: pwsh
 
+            - name: Instalar componente beta
+              run: |
+                  gcloud components install beta
+              shell: pwsh
+        
             - name: Autenticar no Google Cloud
               run: |
                   gcloud auth activate-service-account --key-file=$env:RUNNER_TEMP\gcloud-key.json
@@ -51,7 +56,7 @@ jobs:
 
             - name: Fazer upload do arquivo .AAB para Google Play Console
               run: | 
-                     gcloud beta androidpublisher bundles upload --package="com.seu.app" --bundle="caminho/do/seu/app.aab" --track=internal
+                     gcloud beta androidpublisher bundles upload --package="com.companyname.aplicativomaui" --bundle="${{ github.workspace }}/publish/com.companyname.aplicativomaui-Signed.aab" --track=internal
               shell: pwsh
 
             # - name: Assinar APK/AAB
