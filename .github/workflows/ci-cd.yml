@@ -39,6 +39,17 @@ jobs:
                   echo "C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8
               shell: pwsh
 
+            - name: Forçar o Google Cloud SDK a usar Python correto
+              run: |
+                  $pythonPath = (Get-Command python).Source
+                  [System.Environment]::SetEnvironmentVariable("CLOUDSDK_PYTHON", $pythonPath, "Machine")
+              shell: pwsh
+
+            - name: Instalar componentes Alpha do gcloud
+              run: |
+                  gcloud components install alpha
+              shell: pwsh
+
             - name: Autenticar no Google Cloud
               run: |
                   gcloud auth activate-service-account --key-file=$env:RUNNER_TEMP\gcloud-key.json
@@ -57,12 +68,6 @@ jobs:
             - name: Upload do AAB para a Google Play
               run: |
                   gcloud --quiet alpha androidapps bundles upload \ --package=com.companyname.aplicativomaui \ --bundle=bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab \ --track=internal
-              shell: pwsh
-
-            - name: Configurar Python no Google Cloud SDK
-              run: |
-                  $pythonPath = (Get-Command python).Source
-                  [System.Environment]::SetEnvironmentVariable("CLOUDSDK_PYTHON", $pythonPath, "Machine")
               shell: pwsh
 
             # - name: Assinar APK/AAB
