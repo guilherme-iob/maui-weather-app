@@ -49,6 +49,11 @@ jobs:
               run: gcloud version
               shell: pwsh
 
+            - name: Fazer upload do arquivo .AAB para Google Play Console
+                run: |
+                  gcloud beta androidpublisher bundles upload --package="com.seu.app" --bundle="caminho/do/seu/app.aab" --track=internal
+                shell: pwsh
+
             # - name: Assinar APK/AAB
             #   run: |
             #     $keystore = [System.Convert]::FromBase64String("${{ secrets.KEYSTORE_BASE64 }}")
