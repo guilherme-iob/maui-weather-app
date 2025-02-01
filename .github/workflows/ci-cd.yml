@@ -25,14 +25,19 @@ jobs:
 
             - name: Assinar APK/AAB
               run: |
-                  echo "${`{ secrets.KEYSTORE_BASE64 }`}" | base64 --decode > appkey.keystore
-                  cmd /C "jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore appkey.keystore -storepass ${ `{ secrets.KEYSTORE_PASSWORD }`} -keypass ${ `{ secrets.KEY_ALIAS_PASSWORD }`} ./bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab MauiApp"
+                $keystore = [System.Convert]::FromBase64String("${{ secrets.KEYSTORE_BASE64 }}")
+                [IO.File]::WriteAllBytes("appkey.keystore", $keystore)
+                jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 `
+                  -keystore appkey.keystore `
+                  -storepass "${{ secrets.KEYSTORE_PASSWORD }}" `
+                  -keypass "${{ secrets.KEY_ALIAS_PASSWORD }}" `
+                  ./bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab MauiApp
 
             - name: Upload para Google Play
               run: |
-                  echo "${{ secrets.GCP_SERVICE_ACCOUNT }}" > service-account.json
-                  gcloud auth activate-service-account --key-file=service-account.json
-                  gcloud --quiet beta androidapps bundles upload \
+                echo "${{ secrets.GCP_SERVICE_ACCOUNT }}" > service-account.json
+                gcloud auth activate-service-account --key-file=service-account.json
+                gcloud --quiet beta androidapps bundles upload \
                   --package=com.companyname.aplicativomaui \
                   --bundle=bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab \
                   --track=internal
