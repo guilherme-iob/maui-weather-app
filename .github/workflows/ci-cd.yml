@@ -13,15 +13,15 @@ jobs:
             - name: Clonar Repositório
               uses: actions/checkout@v3
 
-            # - name: Instalar .NET SDK e MAUI
-            #   run: |
-            #     choco install dotnet-sdk --version 8.0
-            #     dotnet --version
-            #     dotnet workload install maui
+            - name: Instalar .NET SDK e MAUI
+              run: |
+                choco install dotnet-sdk --version 8.0
+                dotnet --version
+                dotnet workload install maui
 
-            # - name: Build do App MAUI (Android)
-            #   run: |
-            #       dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
+            - name: Build do App MAUI (Android)
+              run: |
+                  dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
 
             - name: Criar arquivo de credenciais no Windows
               run: |
@@ -47,6 +47,11 @@ jobs:
 
             - name: Verificar a instalação do gcloud
               run: gcloud version
+              shell: pwsh
+
+            - name: Upload do AAB para a Google Play
+              run: |
+                  gcloud --quiet alpha androidapps bundles upload \ --package=com.companyname.aplicativomaui \ --bundle=bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab \ --track=internal
               shell: pwsh
 
             # - name: Assinar APK/AAB
