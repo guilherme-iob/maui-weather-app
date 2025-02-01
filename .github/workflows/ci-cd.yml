@@ -23,12 +23,15 @@ jobs:
             #   run: |
             #       dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
 
-            - name: Instalar Google Cloud SDK no GitHub Actions
+            - name: Criar arquivo de credenciais no Windows
               run: |
-                Invoke-WebRequest -Uri https://dl.google.com/dl/cloudsdk/channels/rapid/GoogleCloudSDKInstaller.exe -OutFile GoogleCloudSDKInstaller.exe
-                Start-Process -FilePath .\GoogleCloudSDKInstaller.exe -ArgumentList "/S" -NoNewWindow -Wait
-                $env:Path += ";C:\Program Files\Google\Cloud SDK\google-cloud-sdk\bin"
-                gcloud --version  # Verifica se foi instalado corretamente
+                echo "${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}" | Out-File -FilePath $env:RUNNER_TEMP\gcloud-key.json -Encoding utf8
+              shell: pwsh
+
+            - name: Baixar e instalar Google Cloud SDK (Windows)
+              run: |
+                Invoke-WebRequest -Uri https://dl.google.com/dl/cloudsdk/channels/rapid/GoogleCloudSDKInstaller.exe -OutFile gcloud_installer.exe
+                Start-Process .\gcloud_installer.exe -ArgumentList "/S" -NoNewWindow -Wait
               shell: pwsh
 
             # - name: Assinar APK/AAB
