@@ -1,0 +1,42 @@
+name: CI/CD .NET MAUI Android
+
+on:
+    push:
+        branches:
+            - master
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Clonar Repositório
+              uses: actions/checkout@v3
+
+            - name: Instalar .NET SDK e MAUI
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y dotnet-sdk-8.0
+                  dotnet --version
+                  dotnet workload install maui
+
+            - name: Build do App MAUI (Android)
+              run: |
+                  dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
+
+            - name: Assinar APK/AAB
+              run: |
+                  echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > appkey.keystore
+                  jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
+                  -keystore appkey.keystore -storepass "${{ secrets.KEYSTORE_PASSWORD }}" \
+                  -keypass "${{ secrets.KEY_ALIAS_PASSWORD }}" \
+                  bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab
+
+            - name: Upload para Google Play
+              run: |
+                  echo "${{ secrets.GCP_SERVICE_ACCOUNT }}" > service-account.json
+                  gcloud auth activate-service-account --key-file=service-account.json
+                  gcloud --quiet beta androidapps bundles upload \
+                  --package=com.companyname.aplicativomaui \
+                  --bundle=bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab \
+                  --track=internal
