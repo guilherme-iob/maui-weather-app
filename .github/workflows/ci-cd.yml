@@ -37,7 +37,4 @@ jobs:
               run: |
                 echo "${{ secrets.GCP_SERVICE_ACCOUNT }}" > service-account.json
                 gcloud auth activate-service-account --key-file=service-account.json
-                gcloud --quiet beta androidapps bundles upload \
-                --package="com.companyname.aplicativomaui" \
-                --bundle="bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab" \
-                --track="internal"
+                gcloud --quiet beta androidapps bundles upload \ --package="com.companyname.aplicativomaui" \ --bundle="bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab" \ --track="internal"
