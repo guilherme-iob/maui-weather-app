@@ -23,43 +23,21 @@ jobs:
             #   run: |
             #       dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
 
-            - name: Criar arquivo de credenciais no Windows
-              run: |
-                echo "${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}" | Out-File -FilePath $env:RUNNER_TEMP\gcloud-key.json -Encoding utf8
-              shell: pwsh
-
-            - name: Baixar e instalar Google Cloud SDK (Windows)
-              run: |
-                Invoke-WebRequest -Uri https://dl.google.com/dl/cloudsdk/channels/rapid/GoogleCloudSDKInstaller.exe -OutFile gcloud_installer.exe
-                Start-Process .\gcloud_installer.exe -ArgumentList "/S" -NoNewWindow -Wait
-              shell: pwsh
-
-            - name: Adicionar Google Cloud SDK ao PATH
-              run: |
-                  echo "C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8
-              shell: pwsh
-
-            #- name: Configurar Python para o Google Cloud SDK
+            - name: Upload para Google Play Console
+              uses: r0adkll/upload-google-play@v1
+              with:
+                  serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}
+                  packageName: "com.companyname.aplicativomaui" 
+                  releaseFiles: "bin/Release/net8.0-android/publish/*.aab"
+                  track: internal 
+                  status: completed
+                  
+            #- name: Baixar e instalar Google Cloud SDK (Windows)
             #  run: |
-            #      $pythonPath = &"C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd" components copy-bundled-python
-            #      echo "CLOUDSDK_PYTHON=$pythonPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8
+            #    Invoke-WebRequest -Uri https://dl.google.com/dl/cloudsdk/channels/rapid/GoogleCloudSDKInstaller.exe -OutFile gcloud_installer.exe
+            #    Start-Process .\gcloud_installer.exe -ArgumentList "/S" -NoNewWindow -Wait
             #  shell: pwsh
 
-              
-            #- name: Instalar componente beta
-            #  run: |
-            #      gcloud components install beta
-            #  shell: pwsh
-        
-            #- name: Autenticar no Google Cloud
-            #  run: |
-            #      gcloud auth activate-service-account --key-file=$env:RUNNER_TEMP\gcloud-key.json
-            #      gcloud config set project vaulted-sector-382620
-            #  shell: pwsh
-
-            - name: Verificar a instalação do gcloud
-              run: gcloud version
-              shell: pwsh
 
               
             # - name: Assinar APK/AAB
