@@ -63,7 +63,7 @@ jobs:
 
             - name: Fazer upload do arquivo .AAB para Google Play Console
               run: | 
-                     gcloud beta androidpublisher bundles upload --package="com.companyname.aplicativomaui" --bundle="${{ github.workspace }}/publish/com.companyname.aplicativomaui-Signed.aab" --track=internal
+                     gcloud androidpublisher bundles upload --package="com.companyname.aplicativomaui" --bundle="${{ github.workspace }}/publish/com.companyname.aplicativomaui-Signed.aab" --track=internal
               shell: pwsh
 
             # - name: Assinar APK/AAB
