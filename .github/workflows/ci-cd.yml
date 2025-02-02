@@ -39,39 +39,29 @@ jobs:
                   echo "C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8
               shell: pwsh
 
-            - name: Configurar Python para o Google Cloud SDK
-              run: |
-                  $pythonPath = &"C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd" components copy-bundled-python
-                  echo "CLOUDSDK_PYTHON=$pythonPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8
-              shell: pwsh
+            #- name: Configurar Python para o Google Cloud SDK
+            #  run: |
+            #      $pythonPath = &"C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd" components copy-bundled-python
+            #      echo "CLOUDSDK_PYTHON=$pythonPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8
+            #  shell: pwsh
 
               
-            - name: Instalar componente beta
-              run: |
-                  gcloud components install beta
-              shell: pwsh
+            #- name: Instalar componente beta
+            #  run: |
+            #      gcloud components install beta
+            #  shell: pwsh
         
-            - name: Autenticar no Google Cloud
-              run: |
-                  gcloud auth activate-service-account --key-file=$env:RUNNER_TEMP\gcloud-key.json
-                  gcloud config set project vaulted-sector-382620
-              shell: pwsh
+            #- name: Autenticar no Google Cloud
+            #  run: |
+            #      gcloud auth activate-service-account --key-file=$env:RUNNER_TEMP\gcloud-key.json
+            #      gcloud config set project vaulted-sector-382620
+            #  shell: pwsh
 
             - name: Verificar a instalação do gcloud
               run: gcloud version
               shell: pwsh
 
-            - name: Habilitar API do Google Play
-              run: |
-                  gcloud auth activate-service-account --key-file=$env:RUNNER_TEMP\gcloud-key.json
-                  gcloud services enable androidpublisher.googleapis.com
-              shell: pwsh
-        
-            - name: Fazer upload do arquivo .AAB para Google Play Console
-              run: |
-                  gcloud androidpublisher uploads --package="com.companyname.aplicativomaui" --bundle="bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab" --track=internal
-              shell: pwsh
-
+              
             # - name: Assinar APK/AAB
             #   run: |
             #     $keystore = [System.Convert]::FromBase64String("${{ secrets.KEYSTORE_BASE64 }}")
