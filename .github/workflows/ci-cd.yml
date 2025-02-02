@@ -61,14 +61,20 @@ jobs:
               run: gcloud version
               shell: pwsh
 
-            - name: Verificar grupos de comandos disponíveis no gcloud
-              run: gcloud components list
+            - name: Obter o token de acesso
+              id: get_token
+              run: |
+                  ACCESS_TOKEN=$(gcloud auth application-default print-access-token)
+                  echo "ACCESS_TOKEN=${ACCESS_TOKEN}" >> $GITHUB_ENV
               shell: pwsh
-
-            - name: Fazer upload do arquivo .AAB para Google Play Console
-              run: | 
-                     gcloud androidpublisher bundles upload --package="com.companyname.aplicativomaui" --bundle="${{ github.workspace }}/publish/com.companyname.aplicativomaui-Signed.aab" --track=internal
-              shell: pwsh
+    
+            - name: Upload do .AAB para Google Play
+              run: |
+                    curl -X POST \
+                    -H "Authorization: Bearer ${{ env.ACCESS_TOKEN }}" \
+                    -F "file=@./bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab" \
+                    "https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/com.seu.app/edits/uploadBundle"
+              shell: bash
 
             # - name: Assinar APK/AAB
             #   run: |
