@@ -60,10 +60,14 @@ jobs:
             - name: Verificar a instalação do gcloud
               run: gcloud version
               shell: pwsh
-    
+
+            - name: Habilitar API do Google Play
+              run: gcloud services enable androidpublisher.googleapis.com
+              shell: pwsh
+        
             - name: Fazer upload do arquivo .AAB para Google Play Console
               run: |
-                  gcloud androidpublisher uploads --package="com.companyname.aplicativomaui" --bundle="C:\path\to\your\publish\com.companyname.aplicativomaui-Signed.aab" --track=internal
+                  gcloud androidpublisher uploads --package="com.companyname.aplicativomaui" --bundle="bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab" --track=internal
               shell: pwsh
 
             # - name: Assinar APK/AAB
