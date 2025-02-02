@@ -62,7 +62,9 @@ jobs:
               shell: pwsh
 
             - name: Habilitar API do Google Play
-              run: gcloud services enable androidpublisher.googleapis.com
+              run: |
+                  gcloud auth activate-service-account --key-file=$env:RUNNER_TEMP\gcloud-key.json
+                  gcloud services enable androidpublisher.googleapis.com
               shell: pwsh
         
             - name: Fazer upload do arquivo .AAB para Google Play Console
