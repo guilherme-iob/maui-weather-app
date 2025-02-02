@@ -39,12 +39,12 @@ jobs:
                   echo "C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8
               shell: pwsh
 
-            - name: Definir variável CLOUDSDK_PYTHON para evitar erro
+            - name: Configurar Python para o Google Cloud SDK
               run: |
-                FOR /F "delims=" %i in ('"C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd" components copy-bundled-python') DO (
-                  SET CLOUDSDK_PYTHON=%i
-                )
-              shell: cmd
+                  $pythonPath = &"C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd" components copy-bundled-python
+                  echo "CLOUDSDK_PYTHON=$pythonPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8
+              shell: pwsh
+
               
             - name: Instalar componente beta
               run: |
