@@ -13,15 +13,15 @@ jobs:
             - name: Clonar Repositório
               uses: actions/checkout@v3
 
-            # - name: Instalar .NET SDK e MAUI
-            #   run: |
-            #     choco install dotnet-sdk --version 8.0
-            #     dotnet --version
-            #     dotnet workload install maui
+            - name: Instalar .NET SDK e MAUI
+              run: |
+                 choco install dotnet-sdk --version 8.0
+                 dotnet --version
+                 dotnet workload install maui
 
-            # - name: Build do App MAUI (Android)
-            #   run: |
-            #       dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
+            - name: Build do App MAUI (Android)
+              run: |
+                   dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
 
             - name: Upload para Google Play Console
               uses: r0adkll/upload-google-play@v1
