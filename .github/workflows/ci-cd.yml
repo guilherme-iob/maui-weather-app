@@ -62,7 +62,7 @@ jobs:
               shell: pwsh
 
             - name: Verificar grupos de comandos disponíveis no gcloud
-              run: gcloud beta androidpublisher --help
+              run: gcloud components list
               shell: pwsh
 
             - name: Fazer upload do arquivo .AAB para Google Play Console
