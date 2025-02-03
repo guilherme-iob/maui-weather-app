@@ -19,6 +19,12 @@ jobs:
                  dotnet --version
                  dotnet workload install maui
 
+            - name: Instalar JDK
+              uses: actions/setup-java@v3
+              with:
+                   distribution: 'temurin'
+                   java-version: '17'
+
             - name: Incrementar versão automaticamente
               run: |
                 $csproj = "AplicativoMAUI.csproj"
@@ -29,6 +35,11 @@ jobs:
               run: |
                    dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
 
+            
+            - name: Restaurar o Keystore
+              run: |
+                  echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app-keystore.jks
+
             - name: Assinar o .AAB com Jarsigner
               run: |
                 $KEYSTORE_PATH = "app-keystore.jks"
@@ -37,7 +48,8 @@ jobs:
                 $STOREPASS = "${{ secrets.KEYSTORE_PASSWORD }}"
                 $KEYPASS = "${{ secrets.KEY_PASSWORD }}"
 
-                & "C:\Program Files\Java\jdk-latest\bin\jarsigner.exe" -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore $KEYSTORE_PATH -storepass $STOREPASS -keypass $KEYPASS $AAB_PATH $ALIAS
+                $JARSIGNER = (Get-Command jarsigner).Source
+                & $JARSIGNER -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore $KEYSTORE_PATH -storepass $STOREPASS -keypass $KEYPASS $AAB_PATH $ALIAS
 
 
             - name: Upload para Google Play Console
