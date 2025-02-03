@@ -29,6 +29,17 @@ jobs:
               run: |
                    dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
 
+            - name: Assinar o .AAB com Jarsigner
+              run: |
+                $KEYSTORE_PATH = "app-keystore.jks"
+                $AAB_PATH = "bin/Release/net8.0-android/publish/com.companyname.aplicativomaui.aab"
+                $ALIAS = "MauiApp"
+                $STOREPASS = "${{ secrets.KEYSTORE_PASSWORD }}"
+                $KEYPASS = "${{ secrets.KEY_PASSWORD }}"
+
+                & "C:\Program Files\Java\jdk-latest\bin\jarsigner.exe" -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore $KEYSTORE_PATH -storepass $STOREPASS -keypass $KEYPASS $AAB_PATH $ALIAS
+
+
             - name: Upload para Google Play Console
               uses: r0adkll/upload-google-play@v1
               with:
