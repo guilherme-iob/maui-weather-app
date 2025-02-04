@@ -43,14 +43,11 @@ jobs:
 
             - name: Assinar o .AAB com Jarsigner
               run: |
-                $KEYSTORE_PATH = "app-keystore.jks"
-                $AAB_PATH = "bin/Release/net8.0-android/publish/com.companyname.aplicativomaui.aab"
-                $ALIAS = "aplicativo-key"
-                $STOREPASS = "${{ secrets.KEYSTORE_PASSWORD }}"
-                $KEYPASS = "${{ secrets.KEY_PASSWORD }}"
-
-                $JARSIGNER = (Get-Command jarsigner).Source
-                & $JARSIGNER -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore $KEYSTORE_PATH -storepass $STOREPASS -keypass $KEYPASS $AAB_PATH $ALIAS
+                jarsigner -verbose -sgalg SHA256withRSA -digestalg SHA-256 \
+                -keystore app-keystore.jks \
+                -storepass "${{ secrets.KEYSTORE_PASSWORD }}" \
+                -keypass "${{ secrets.KEY_PASSWORD }}" \
+                com.companyname.aplicativomaui.aab aplicativo-key
 
 
             - name: Upload para Google Play Console
