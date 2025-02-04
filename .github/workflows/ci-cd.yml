@@ -36,9 +36,9 @@ jobs:
                    dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
 
             
-            - name: Restaurar o Keystore
-              run: |
-                  echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app-keystore.jks
+            # - name: Restaurar o Keystore
+            #   run: |
+            #       echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app-keystore.jks
 
             - name: Assinar o .AAB com Jarsigner
               run: |
