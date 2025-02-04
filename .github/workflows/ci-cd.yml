@@ -45,7 +45,7 @@ jobs:
               run: |
                 $KEYSTORE_PATH = "app-keystore.jks"
                 $AAB_PATH = "bin/Release/net8.0-android/publish/com.companyname.aplicativomaui.aab"
-                $ALIAS = "MauiApp"
+                $ALIAS = "aplicativo-key"
                 $STOREPASS = "${{ secrets.KEYSTORE_PASSWORD }}"
                 $KEYPASS = "${{ secrets.KEY_PASSWORD }}"
 
