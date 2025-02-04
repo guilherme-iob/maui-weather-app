@@ -47,7 +47,7 @@ jobs:
                 -keystore app-keystore.jks \
                 -storepass "${{ secrets.KEYSTORE_PASSWORD }}" \      
                 -keypass "${{ secrets.KEY_PASSWORD }}" \              
-                "bin\Release\net8.0-android\publish\com.companyname.aplicativomaui.aab" aplicativo-key 
+                "bin\Release\net8.0-android\publish\com.companyname.aplicativomaui.aab" "aplicativo-key" 
 
 
             - name: Upload para Google Play Console
