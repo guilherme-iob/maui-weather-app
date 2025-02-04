@@ -13,11 +13,11 @@ jobs:
             - name: Clonar Repositório
               uses: actions/checkout@v3
 
-            - name: Instalar .NET SDK e MAUI
-              run: |
-                 choco install dotnet-sdk --version 8.0
-                 dotnet --version
-                 dotnet workload install maui
+            # - name: Instalar .NET SDK e MAUI
+            #   run: |
+            #      choco install dotnet-sdk --version 8.0
+            #      dotnet --version
+            #      dotnet workload install maui
 
             - name: Instalar JDK
               uses: actions/setup-java@v3
@@ -31,14 +31,14 @@ jobs:
                 $buildId = ${{ github.run_number }}
                 (Get-Content $csproj) -replace '<ApplicationVersion>\d+</ApplicationVersion>', "<ApplicationVersion>$buildId</ApplicationVersion>" | Set-Content $csproj
 
-            - name: Build do App MAUI (Android)
-              run: |
-                   dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
+            # - name: Build do App MAUI (Android)
+            #   run: |
+            #        dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
 
             
-            # - name: Restaurar o Keystore
-            #   run: |
-            #       echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app-keystore.jks
+            - name: Restaurar o Keystore
+              run: |
+                  echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app-keystore.jks
 
             - name: Assinar o .AAB com Jarsigner
               run: |
