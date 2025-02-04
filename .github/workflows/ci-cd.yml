@@ -41,13 +41,17 @@ jobs:
               run: |
                 [System.Convert]::FromBase64String("${{ secrets.KEYSTORE_BASE64 }}") | Set-Content -Path app-keystore.jks -AsByteStream
 
-            - name: Assinar o .AAB com Jarsigner
+            - name: Assinar APK/AAB
+              shell: pwsh
               run: |
-                jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \  
-                -keystore app-keystore.jks \
-                -storepass "${{ secrets.KEYSTORE_PASSWORD }}" \      
-                -keypass "${{ secrets.KEY_PASSWORD }}" \              
-                "bin\Release\net8.0-android\publish\com.companyname.aplicativomaui.aab" "aplicativo-key" 
+                  & "C:\Program Files\Java\jdk-17\bin\jarsigner.exe" -verbose `
+                    -sigalg SHA256withRSA `
+                    -digestalg SHA-256 `
+                    -keystore app-keystore.jks `
+                    -storepass ${{ secrets.KEYSTORE_PASSWORD }} `
+                    -keypass ${{ secrets.KEY_PASSWORD }} `
+                    "bin/Release/net8.0-android/publish/com.companyname.aplicativomaui.aab" "aplicativo-key"
+              
 
 
             - name: Upload para Google Play Console
