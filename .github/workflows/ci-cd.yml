@@ -43,11 +43,11 @@ jobs:
 
             - name: Assinar o .AAB com Jarsigner
               run: |
-                jarsigner -verbose -sgalg SHA256withRSA -digestalg SHA-256 \
+                jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \  
                 -keystore app-keystore.jks \
-                -storepass "${{ secrets.KEYSTORE_PASSWORD }}" \
-                -keypass "${{ secrets.KEY_PASSWORD }}" \
-                com.companyname.aplicativomaui.aab aplicativo-key
+                -storepass "${{ secrets.KEYSTORE_PASSWORD }}" \      
+                -keypass "${{ secrets.KEY_PASSWORD }}" \              
+                "bin\Release\net8.0-android\publish\com.companyname.aplicativomaui.aab" aplicativo-key 
 
 
             - name: Upload para Google Play Console
