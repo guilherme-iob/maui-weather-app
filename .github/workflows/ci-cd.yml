@@ -57,7 +57,7 @@ jobs:
               with:
                   serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}
                   packageName: "com.companyname.aplicativomaui" 
-                  releaseFiles: "bin/Release/net8.0-android/publish/com.companyname.aplicativomaui-Signed.aab"
+                  releaseFiles: "bin/Release/net8.0-android/publish/com.companyname.aplicativomaui.aab"
                   track: internal 
                   status: completed
                   verbose: true
