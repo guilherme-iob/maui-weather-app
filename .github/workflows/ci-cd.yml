@@ -39,10 +39,10 @@ jobs:
             - name: Restaurar Keystore (Windows)
               shell: pwsh
               run: |
-                [System.Convert]::FromBase64String("${{ secrets.KEYSTORE_BASE64 }}") | Set-Content -Path app-keystore.jks -AsByteStream
+                [System.Convert]::FromBase64String("${{ secrets.KEYSTORE_BASE64 }}") | Set-Content -Path appkeystore.jks -AsByteStream
 
             - name: Assinar APK/AAB
-              run: jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore app-keystore.jks -storepass "${{ secrets.KEYSTORE_PASSWORD }}" -keypass "${{ secrets.KEY_PASSWORD }}" bin/Release/net8.0-android/publish/com.companyname.aplicativomaui.aab aplicativo-key
+              run: jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore appkeystore.jks -storepass "${{ secrets.KEYSTORE_PASSWORD }}" -keypass "${{ secrets.KEY_PASSWORD }}" bin/Release/net8.0-android/publish/com.companyname.aplicativomaui.aab mauiapp
               
 
             - name: Incrementar versão automaticamente
