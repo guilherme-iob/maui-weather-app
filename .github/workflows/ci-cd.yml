@@ -52,10 +52,6 @@ jobs:
                 (Get-Content $csproj) -replace '<ApplicationVersion>\d+</ApplicationVersion>', "<ApplicationVersion>1.0.$buildId</ApplicationVersion>" | Set-Content $csproj
                 (Get-Content $csproj) -replace '<ApplicationVersionCode>\d+</ApplicationVersionCode>', "<ApplicationVersionCode>$buildId</ApplicationVersionCode>" | Set-Content $csproj
 
-
-            - name: Verificar versão no pacote
-              run: aapt dump badging bin/Release/net8.0-android/publish/com.companyname.aplicativomaui.aab | findstr versionCode
-
             - name: Upload para Google Play Console
               uses: r0adkll/upload-google-play@v1
               with:
