@@ -44,6 +44,18 @@ jobs:
             - name: Assinar APK/AAB
               run: jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore app-keystore.jks -storepass "${{ secrets.KEYSTORE_PASSWORD }}" -keypass "${{ secrets.KEY_PASSWORD }}" bin/Release/net8.0-android/publish/com.companyname.aplicativomaui.aab aplicativo-key
               
+
+            - name: Incrementar versão automaticamente
+              run: |
+                $csproj = "AplicativoMAUI.csproj"
+                $buildId = ${{ github.run_number }}
+                (Get-Content $csproj) -replace '<ApplicationVersion>\d+</ApplicationVersion>', "<ApplicationVersion>1.0.$buildId</ApplicationVersion>" | Set-Content $csproj
+                (Get-Content $csproj) -replace '<ApplicationVersionCode>\d+</ApplicationVersionCode>', "<ApplicationVersionCode>$buildId</ApplicationVersionCode>" | Set-Content $csproj
+
+
+            - name: Verificar versão no pacote
+              run: aapt dump badging bin/Release/net8.0-android/publish/com.companyname.aplicativomaui.aab | findstr versionCode
+
             - name: Upload para Google Play Console
               uses: r0adkll/upload-google-play@v1
               with:
