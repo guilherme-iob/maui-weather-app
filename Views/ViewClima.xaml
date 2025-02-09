@@ -17,8 +17,6 @@
 
         <VerticalStackLayout>
             <SearchBar Text="{Binding CidadeEscolhida}" FontFamily="Poppins" FontSize="20" Placeholder="Digite o nome de uma cidade" TextTransform="None"/>
-    
-            <!--<Button Text="Buscar Dados" Command="{Binding AtualizarDadosCommand}" Margin="10"/>-->
 
             <Button Text="Adicionar Cidade" FontFamily="Poppins" FontAttributes="Bold" FontSize="16" Command="{Binding AdicionarCidadeCommand}" Margin="10" BackgroundColor="#38b6ff"/>
         </VerticalStackLayout>
@@ -46,14 +44,11 @@
                                 <VerticalStackLayout Grid.Row="0" Grid.Column="1" Padding="10" HorizontalOptions="FillAndExpand" VerticalOptions="CenterAndExpand">
                                     <Label Text="{Binding cidade}" FontFamily="Poppins" TextColor="Black" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" FontSize="18" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
                                     <Label Text="{Binding descricao}" FontFamily="Poppins" TextColor="Black" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" FontSize="18" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
-                                    <Label Text="{Binding temperatura, StringFormat='{0}ºC'}" FontFamily="Poppins" FontSize="28" TextColor="Black" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
+                                    <Label Text="{Binding temperatura, StringFormat='{0}ºC'}" FontAttributes="Bold" FontFamily="Poppins" FontSize="28" TextColor="Black" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
                                     
                                 </VerticalStackLayout>
 
                                 <VerticalStackLayout Grid.Row="0" Grid.Column="2" HorizontalOptions="CenterAndExpand" VerticalOptions="EndAndExpand">
-                                    <!--<ImageButton Source="refresh.png"  HeightRequest="30" WidthRequest="30" Margin="10" 
-                                                 Command="{Binding Path=BindingContext.AtualizarCidadeCommand, Source={RelativeSource AncestorType={x:Type views:ViewClima}}}" 
-                                                 CommandParameter="{Binding .}"/>-->
                                     <ImageButton Source="remover.png" HeightRequest="30" WidthRequest="30" Margin="10" 
                                                  Command="{Binding Path=BindingContext.RemoverCidadeCommand, Source={RelativeSource AncestorType={x:Type views:ViewClima}}}" 
                                                  CommandParameter="{Binding .}"/>
