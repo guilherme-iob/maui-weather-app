@@ -6,18 +6,17 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using WeatherApp.Configuration;
 
 namespace AplicativoMAUI.Models
 {
     public class Clima
     {
-
-        private static readonly string apiKey = "REDACTED";
-
         private static readonly HttpClient clientHTTP = new HttpClient();
 
         public async Task<OpenWeatherAPIResponse> obterDados(string nomeCidade)
         {
+            string apiKey = await ApiConfiguration.GetOpenWeatherApiKeyAsync();
             try
             {
                 if(nomeCidade != null)
