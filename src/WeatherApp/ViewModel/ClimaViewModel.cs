@@ -1,94 +1,51 @@
 ﻿using System.Collections.ObjectModel;
 using System.Windows.Input;
-using WeatherApp.DTOs.OpenWeather;
 using WeatherApp.Interfaces;
 using WeatherApp.Models;
+using WeatherApp.Helpers;
 
 namespace WeatherApp.ViewModel
 {
     public class ClimaViewModel : BaseViewModel
     {
         private readonly IWeatherService weatherService;
+        private readonly IDialogService dialogService;
 
-        private WeatherData? _climaResponse;
-
-        public WeatherData? ClimaResponse
-        {
-            get => _climaResponse;
-            set => SetProperty(ref _climaResponse, value);
-        }
-
-        private string descricao { get; set; }
-
+        private string _descricao = string.Empty;
         public string Descricao
         {
-            get { return descricao; }
-            set
-            {
-                if (descricao != value)
-                {
-                    descricao = value;
-                    OnPropertyChanged();
-                }
-            }
+            get => _descricao;
+            set => SetProperty(ref _descricao, value);
         }
 
-        private string cidadeEscolhida { get; set; }
+        private string _cidadeEscolhida = string.Empty;
         public string CidadeEscolhida
         {
-            get { return cidadeEscolhida; }
-            set
-            {
-                if (cidadeEscolhida != value)
-                {
-                    cidadeEscolhida = value;
-                    OnPropertyChanged();
-                }
-            }
+            get => _cidadeEscolhida;
+            set => SetProperty(ref _cidadeEscolhida, value);
         }
 
-        private string imagemClima { get; set; }
-
+        private string _imagemClima = string.Empty;
         public string ImagemClima
         {
-            get { return imagemClima; }
-            set
-            {
-                if (imagemClima != value)
-                {
-                    imagemClima = value;
-                    OnPropertyChanged();
-                }
-            }
+            get => _imagemClima;
+            set => SetProperty(ref _imagemClima, value);
         }
 
-        private ObservableCollection<ClimaCidade> listaCidades;
-        public ObservableCollection<ClimaCidade> ListaCidades
-        {
-            get { return listaCidades; }
-            set
-            {
-                if (listaCidades != value)
-                {
-                    listaCidades = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
+        public ObservableCollection<ClimaCidade> ListaCidades { get; } = new();
 
         public ICommand AtualizarDadosCommand { get; }
 
         public ICommand AdicionarCidadeCommand { get; }
 
-        public ICommand RemoverCidadeCommand { get; set; }
+        public ICommand RemoverCidadeCommand { get; }
 
-        public ICommand AtualizarCidadeCommand { get; set; }
+        public ICommand AtualizarCidadeCommand { get; }
 
-        public ClimaViewModel(IWeatherService weatherService)
+        public ClimaViewModel(IWeatherService weatherService, IDialogService dialogService)
         {
             this.weatherService = weatherService;
-
-            ListaCidades = new ObservableCollection<ClimaCidade>();
+            this.dialogService = dialogService;
 
             this.Carregando = true;
             this.ConteudoVisivel = false;
@@ -105,109 +62,93 @@ namespace WeatherApp.ViewModel
 
         public async void CarregarDadosSalvos()
         {
-
-            bool parar = false;
-            int cont = 1;
-            while (!parar)
+            try
             {
-                if (Preferences.ContainsKey($"cidade{cont}"))
+                for (int cont = 1; Preferences.ContainsKey($"cidade{cont}"); cont++)
                 {
-
                     try
                     {
-                        string valor = Preferences.Get($"cidade{cont}", "");
-                        await AdicionarCidade(valor);
-                        cont++;
+                        string cidade = Preferences.Get($"cidade{cont}", "");
+                        await AdicionarCidadeAsync(cidade);
                     }
-                    catch (Exception ex)
+                    catch
                     {
-                        //await App.Current.MainPage.DisplayAlert("Erro", $"Falha ao Adicionar Cidade: \n{ex.Message}", "Ok");
-                        //parar = true;
+                        Console.WriteLine($"Falha ao carregar cidade {cont}.");
                     }
-
-                }
-                else
-                {
-                    parar = true;
                 }
             }
-
-            this.Carregando = false;
-            this.ConteudoVisivel = true;
-
+            finally
+            {
+                Carregando = false;
+                ConteudoVisivel = true;
+            }
         }
-
 
         private async Task AtualizarDados()
         {
-            //App.Current.MainPage.DisplayAlert("Cidade Escolhida", $"{CidadeEscolhida}", "ok");
-
             try
             {
-                ClimaResponse = await weatherService.GetWeatherAsync(CidadeEscolhida);
-                Descricao = ClimaResponse.Description;
-                ImagemClima = ClimaCidade.getImagemClima(ClimaResponse.Description);
+                WeatherData weather = await weatherService.GetWeatherAsync(CidadeEscolhida);
+
+                Descricao = weather.Description;
+                ImagemClima = WeatherIconMapper.GetImage(weather);
             }
             catch (Exception ex)
             {
-                App.Current.MainPage.DisplayAlert("Erro", $"Falha ao Buscar dados:\n{ex.Message}", "Ok");
+                await dialogService.ShowAlertAsync("Erro", $"Falha ao Buscar dados:\n{ex.Message}", "Ok");
             }
 
+        }
+
+        private async Task<bool> AdicionarCidadeAsync(string? cidade)
+        {
+            cidade = NormalizarNomeCidade(cidade);
+
+            if (string.IsNullOrWhiteSpace(cidade))
+                throw new ArgumentException("Informe o nome da cidade.");
+
+            if (ListaCidades.Any(obj => NormalizarNomeCidade(obj.cidade)
+                .Equals(cidade, StringComparison.OrdinalIgnoreCase)))
+            {
+                return false;
+            }
+
+            WeatherData weather = await weatherService.GetWeatherAsync(cidade);
+
+            ClimaCidade climaCidade = new()
+            {
+                cidade = cidade
+            };
+
+            AplicarDadosClima(climaCidade, weather);
+            ListaCidades.Add(climaCidade);
+
+            return true;
         }
 
         private async Task AdicionarCidade()
         {
+            string cidade = NormalizarNomeCidade(CidadeEscolhida);
 
             try
             {
-                if (!ListaCidades.Any(obj => formatarString(obj.cidade).Equals(formatarString(CidadeEscolhida))))
+                if (await AdicionarCidadeAsync(cidade))
                 {
-                    ClimaResponse = await weatherService.GetWeatherAsync(CidadeEscolhida);
-                    ClimaCidade climaCidade = new ClimaCidade();
+                    int index = 1;
 
-                    climaCidade.cidade = formatarString(CidadeEscolhida);
-                    climaCidade.imagem = ClimaCidade.getImagemClima(ClimaResponse.Description);
-                    climaCidade.temperatura = Convert.ToInt32(ClimaResponse.Temperature);
-                    climaCidade.descricao = char.ToUpper(ClimaResponse.Description[0]) + ClimaResponse.Description.Substring(1);
+                    while (Preferences.ContainsKey($"cidade{index}"))
+                        index++;
 
-                    ListaCidades.Add(climaCidade);
-                    Preferences.Set($"cidade{ListaCidades.Count}", formatarString(CidadeEscolhida));
+                    Preferences.Set($"cidade{index}", cidade);
                 }
-
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                await App.Current.MainPage.DisplayAlert("Erro", $"Falha ao Adicionar Cidade: \nVerifique se a cidade foi digitada corretamente.\n{ex.Message}", "ok");
+                await dialogService.ShowAlertAsync("Erro", "Não foi possível adicionar a cidade.");
             }
             finally
             {
-                CidadeEscolhida = "";
-            }
-        }
-
-        private async Task AdicionarCidade(string cidade)
-        {
-
-            try
-            {
-                if (!ListaCidades.Any(obj => obj.cidade.ToLower() == cidade.ToLower()))
-                {
-                    ClimaResponse = await weatherService.GetWeatherAsync(cidade);
-                    ClimaCidade climaCidade = new ClimaCidade();
-
-                    climaCidade.cidade = formatarString(cidade);
-                    climaCidade.imagem = ClimaCidade.getImagemClima(ClimaResponse.Description);
-                    climaCidade.temperatura = Convert.ToInt32(ClimaResponse.Temperature);
-                    climaCidade.descricao = char.ToUpper(ClimaResponse.Description[0]) + ClimaResponse.Description.Substring(1);
-
-                    ListaCidades.Add(climaCidade);
-                }
-
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Falha ao Adicionar Cidade");
-                //await App.Current.MainPage.DisplayAlert("Erro", $"Falha ao Adicionar Cidade: \nVerifique se a cidade foi digitada corretamente.\n{ex.Message}", "ok");
+                CidadeEscolhida = string.Empty;
             }
         }
 
@@ -222,7 +163,7 @@ namespace WeatherApp.ViewModel
                 int cont = 1;
                 foreach (ClimaCidade cidade in ListaCidades)
                 {
-                    Preferences.Set($"cidade{cont}", formatarString(cidade.cidade));
+                    Preferences.Set($"cidade{cont}", NormalizarNomeCidade(cidade.cidade));
                     cont++;
                 }
             }
@@ -230,15 +171,8 @@ namespace WeatherApp.ViewModel
 
         private async Task AtualizarDadosCidade(ClimaCidade climaCidade)
         {
-            //await App.Current.MainPage.DisplayAlert("Atualizar", $"{climaCidade.cidade}", "ok");
-
-
-
-            ClimaResponse = await weatherService.GetWeatherAsync(climaCidade.cidade);
-            climaCidade.imagem = ClimaCidade.getImagemClima(ClimaResponse.Description);
-            climaCidade.temperatura = Convert.ToInt32(ClimaResponse.Temperature);
-            climaCidade.descricao = char.ToUpper(ClimaResponse.Description[0]) + ClimaResponse.Description.Substring(1);
-
+            WeatherData weather = await weatherService.GetWeatherAsync(climaCidade.cidade);
+            AplicarDadosClima(climaCidade, weather);
         }
 
         private async void AtualizarDadosListaCidades()
@@ -253,13 +187,7 @@ namespace WeatherApp.ViewModel
                         foreach (ClimaCidade climaCidade in ListaCidades)
                         {
 
-                            ClimaResponse = await weatherService.GetWeatherAsync(climaCidade.cidade);
-                            climaCidade.imagem = ClimaCidade.getImagemClima(ClimaResponse.Description);
-                            climaCidade.temperatura = Convert.ToInt32(ClimaResponse.Temperature);
-                            climaCidade.descricao = char.ToUpper(ClimaResponse.Description[0]) + ClimaResponse.Description.Substring(1);
-
-                            Console.WriteLine("ClimaResponse: " + $"{climaCidade.cidade} - {ClimaCidade.getImagemClima(ClimaResponse.Description)} - {ClimaResponse.Temperature}");
-                            Console.WriteLine("CIDADE: " + $"{climaCidade.cidade} - {climaCidade.imagem} - {climaCidade.temperatura}");
+                            await AtualizarDadosCidade(climaCidade);
                         }
                     }
 
@@ -273,27 +201,17 @@ namespace WeatherApp.ViewModel
 
         }
 
-        private string formatarString(string str)
+        private static string NormalizarNomeCidade(string? cidade)
         {
-            string retorno = "";
+            return string.Join(" ", (cidade ?? string.Empty)
+                .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        }
 
-            string[] palavras = str.Split(" ");
-
-            if (palavras.Length > 0)
-            {
-                foreach (string palavra in palavras)
-                {
-                    if (palavra.Length > 0)
-                    {
-                        string palavraFormatada = char.ToUpper(palavra[0]) + palavra.Substring(1).ToLower();
-
-                        retorno += palavraFormatada + " ";
-                    }
-
-                }
-            }
-            return retorno;
-
+        private static void AplicarDadosClima(ClimaCidade cidade, WeatherData weather)
+        {
+            cidade.imagem = WeatherIconMapper.GetImage(weather);
+            cidade.temperatura = Convert.ToInt32(weather.Temperature);
+            cidade.descricao = char.ToUpper(weather.Description[0]) + weather.Description[1..];
         }
     }
 }
