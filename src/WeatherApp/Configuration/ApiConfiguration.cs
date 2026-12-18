@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace WeatherApp.Configuration
 {
@@ -14,9 +11,9 @@ namespace WeatherApp.Configuration
 
             string? apiKey = document.RootElement.GetProperty("OpenWeatherApiKey").GetString();
 
-            if(string.IsNullOrWhiteSpace(apiKey))
+            if (string.IsNullOrWhiteSpace(apiKey))
                 throw new InvalidOperationException("Chave OpenWeather API não encontrada");
-            
+
             return apiKey;
         }
     }

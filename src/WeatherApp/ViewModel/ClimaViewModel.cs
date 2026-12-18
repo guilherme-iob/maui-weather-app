@@ -1,21 +1,15 @@
-﻿using WeatherApp.Models;
-using WeatherApp.Models.OpenWeatherAPI;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Security.Claims;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.ObjectModel;
 using System.Windows.Input;
-using Microsoft.Maui.Storage;
+using WeatherApp.Interfaces;
+using WeatherApp.Models;
+using WeatherApp.Models.OpenWeatherAPI;
 
 namespace WeatherApp.ViewModel
 {
     public class ClimaViewModel : BaseViewModel
     {
+        private readonly IWeatherService weatherService;
+
         private OpenWeatherAPIResponse climaResponse;
 
         public OpenWeatherAPIResponse ClimaResponse
@@ -64,10 +58,10 @@ namespace WeatherApp.ViewModel
 
         public string ImagemClima
         {
-            get { return imagemClima;}
+            get { return imagemClima; }
             set
             {
-                if(imagemClima != value)
+                if (imagemClima != value)
                 {
                     imagemClima = value;
                     OnPropertyChanged();
@@ -97,8 +91,10 @@ namespace WeatherApp.ViewModel
 
         public ICommand AtualizarCidadeCommand { get; set; }
 
-        public ClimaViewModel()
+        public ClimaViewModel(IWeatherService weatherService)
         {
+            this.weatherService = weatherService;
+
             ListaCidades = new ObservableCollection<ClimaCidade>();
 
             this.Carregando = true;
@@ -116,26 +112,26 @@ namespace WeatherApp.ViewModel
 
         public async void CarregarDadosSalvos()
         {
-            
+
             bool parar = false;
             int cont = 1;
             while (!parar)
             {
                 if (Preferences.ContainsKey($"cidade{cont}"))
                 {
-                    
+
                     try
                     {
                         string valor = Preferences.Get($"cidade{cont}", "");
                         await AdicionarCidade(valor);
                         cont++;
                     }
-                    catch(Exception ex)
+                    catch (Exception ex)
                     {
                         //await App.Current.MainPage.DisplayAlert("Erro", $"Falha ao Adicionar Cidade: \n{ex.Message}", "Ok");
                         //parar = true;
                     }
-                    
+
                 }
                 else
                 {
@@ -145,21 +141,21 @@ namespace WeatherApp.ViewModel
 
             this.Carregando = false;
             this.ConteudoVisivel = true;
-            
+
         }
 
 
         private async Task AtualizarDados()
         {
             //App.Current.MainPage.DisplayAlert("Cidade Escolhida", $"{CidadeEscolhida}", "ok");
-            var clima = new Clima();
+
             try
             {
-                ClimaResponse = await clima.obterDados(CidadeEscolhida);
+                ClimaResponse = await weatherService.GetWeatherAsync(CidadeEscolhida);
                 Descricao = ClimaResponse.weather[0].description;
                 ImagemClima = ClimaCidade.getImagemClima(ClimaResponse.weather[0].description);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 App.Current.MainPage.DisplayAlert("Erro", $"Falha ao Buscar dados:\n{ex.Message}", "Ok");
             }
@@ -168,12 +164,12 @@ namespace WeatherApp.ViewModel
 
         private async Task AdicionarCidade()
         {
-            var clima = new Clima();
+
             try
             {
-                if(!ListaCidades.Any(obj => formatarString(obj.cidade).Equals(formatarString(CidadeEscolhida)) ))
+                if (!ListaCidades.Any(obj => formatarString(obj.cidade).Equals(formatarString(CidadeEscolhida))))
                 {
-                    ClimaResponse = await clima.obterDados(CidadeEscolhida);
+                    ClimaResponse = await weatherService.GetWeatherAsync(CidadeEscolhida);
                     ClimaCidade climaCidade = new ClimaCidade();
 
                     climaCidade.cidade = formatarString(CidadeEscolhida);
@@ -198,12 +194,12 @@ namespace WeatherApp.ViewModel
 
         private async Task AdicionarCidade(string cidade)
         {
-            var clima = new Clima();
+
             try
             {
                 if (!ListaCidades.Any(obj => obj.cidade.ToLower() == cidade.ToLower()))
                 {
-                    ClimaResponse = await clima.obterDados(cidade);
+                    ClimaResponse = await weatherService.GetWeatherAsync(cidade);
                     ClimaCidade climaCidade = new ClimaCidade();
 
                     climaCidade.cidade = formatarString(cidade);
@@ -224,14 +220,14 @@ namespace WeatherApp.ViewModel
 
         private async Task RemoverCidade(ClimaCidade climaCidade)
         {
-            
+
             ListaCidades.Remove(climaCidade);
 
             Preferences.Clear();
-            if(ListaCidades.Count > 0)
+            if (ListaCidades.Count > 0)
             {
                 int cont = 1;
-                foreach(ClimaCidade cidade in ListaCidades)
+                foreach (ClimaCidade cidade in ListaCidades)
                 {
                     Preferences.Set($"cidade{cont}", formatarString(cidade.cidade));
                     cont++;
@@ -243,9 +239,9 @@ namespace WeatherApp.ViewModel
         {
             //await App.Current.MainPage.DisplayAlert("Atualizar", $"{climaCidade.cidade}", "ok");
 
-            var clima = new Clima();
 
-            ClimaResponse = await clima.obterDados(climaCidade.cidade);
+
+            ClimaResponse = await weatherService.GetWeatherAsync(climaCidade.cidade);
             climaCidade.imagem = ClimaCidade.getImagemClima(ClimaResponse.weather[0].description);
             climaCidade.temperatura = Convert.ToInt32(ClimaResponse.main.temp);
             climaCidade.descricao = char.ToUpper(ClimaResponse.weather[0].description[0]) + ClimaResponse.weather[0].description.Substring(1);
@@ -254,7 +250,7 @@ namespace WeatherApp.ViewModel
 
         private async void AtualizarDadosListaCidades()
         {
-            var clima = new Clima();
+
             try
             {
                 while (true)
@@ -263,8 +259,8 @@ namespace WeatherApp.ViewModel
                     {
                         foreach (ClimaCidade climaCidade in ListaCidades)
                         {
-                            
-                            ClimaResponse = await clima.obterDados(climaCidade.cidade);
+
+                            ClimaResponse = await weatherService.GetWeatherAsync(climaCidade.cidade);
                             climaCidade.imagem = ClimaCidade.getImagemClima(ClimaResponse.weather[0].description);
                             climaCidade.temperatura = Convert.ToInt32(ClimaResponse.main.temp);
                             climaCidade.descricao = char.ToUpper(ClimaResponse.weather[0].description[0]) + ClimaResponse.weather[0].description.Substring(1);
@@ -277,11 +273,11 @@ namespace WeatherApp.ViewModel
                     Thread.Sleep(60000);
                 }
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Console.WriteLine("ERRO WHILE: " + ex.ToString());
             }
-            
+
         }
 
         private string formatarString(string str)

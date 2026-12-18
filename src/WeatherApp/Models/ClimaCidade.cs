@@ -1,11 +1,5 @@
-﻿using WeatherApp.Models.OpenWeatherAPI;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
+﻿using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WeatherApp.Models
 {
@@ -73,7 +67,7 @@ namespace WeatherApp.Models
             switch (clima)
             {
                 case "céu limpo":
-                    if(DateTime.Now.Hour < 19 && DateTime.Now.Hour > 4)
+                    if (DateTime.Now.Hour < 19 && DateTime.Now.Hour > 4)
                     {
                         imagem = "sol.png";
                     }
@@ -81,7 +75,7 @@ namespace WeatherApp.Models
                     {
                         imagem = "lua.png";
                     }
-                    
+
                     break;
 
                 case string str when str.Contains("nublado") || str.Contains("nuvens"):
