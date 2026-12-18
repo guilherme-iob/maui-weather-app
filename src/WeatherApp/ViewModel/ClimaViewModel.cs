@@ -1,8 +1,8 @@
 ﻿using System.Collections.ObjectModel;
 using System.Windows.Input;
+using WeatherApp.DTOs.OpenWeather;
 using WeatherApp.Interfaces;
 using WeatherApp.Models;
-using WeatherApp.Models.OpenWeatherAPI;
 
 namespace WeatherApp.ViewModel
 {
@@ -10,19 +10,12 @@ namespace WeatherApp.ViewModel
     {
         private readonly IWeatherService weatherService;
 
-        private OpenWeatherAPIResponse climaResponse;
+        private WeatherData? _climaResponse;
 
-        public OpenWeatherAPIResponse ClimaResponse
+        public WeatherData? ClimaResponse
         {
-            get { return climaResponse; }
-            set
-            {
-                if (climaResponse != value)
-                {
-                    climaResponse = value;
-                    OnPropertyChanged();
-                }
-            }
+            get => _climaResponse;
+            set => SetProperty(ref _climaResponse, value);
         }
 
         private string descricao { get; set; }
@@ -152,8 +145,8 @@ namespace WeatherApp.ViewModel
             try
             {
                 ClimaResponse = await weatherService.GetWeatherAsync(CidadeEscolhida);
-                Descricao = ClimaResponse.weather[0].description;
-                ImagemClima = ClimaCidade.getImagemClima(ClimaResponse.weather[0].description);
+                Descricao = ClimaResponse.Description;
+                ImagemClima = ClimaCidade.getImagemClima(ClimaResponse.Description);
             }
             catch (Exception ex)
             {
@@ -173,9 +166,9 @@ namespace WeatherApp.ViewModel
                     ClimaCidade climaCidade = new ClimaCidade();
 
                     climaCidade.cidade = formatarString(CidadeEscolhida);
-                    climaCidade.imagem = ClimaCidade.getImagemClima(ClimaResponse.weather[0].description);
-                    climaCidade.temperatura = Convert.ToInt32(ClimaResponse.main.temp);
-                    climaCidade.descricao = char.ToUpper(ClimaResponse.weather[0].description[0]) + ClimaResponse.weather[0].description.Substring(1);
+                    climaCidade.imagem = ClimaCidade.getImagemClima(ClimaResponse.Description);
+                    climaCidade.temperatura = Convert.ToInt32(ClimaResponse.Temperature);
+                    climaCidade.descricao = char.ToUpper(ClimaResponse.Description[0]) + ClimaResponse.Description.Substring(1);
 
                     ListaCidades.Add(climaCidade);
                     Preferences.Set($"cidade{ListaCidades.Count}", formatarString(CidadeEscolhida));
@@ -203,9 +196,9 @@ namespace WeatherApp.ViewModel
                     ClimaCidade climaCidade = new ClimaCidade();
 
                     climaCidade.cidade = formatarString(cidade);
-                    climaCidade.imagem = ClimaCidade.getImagemClima(ClimaResponse.weather[0].description);
-                    climaCidade.temperatura = Convert.ToInt32(ClimaResponse.main.temp);
-                    climaCidade.descricao = char.ToUpper(ClimaResponse.weather[0].description[0]) + ClimaResponse.weather[0].description.Substring(1);
+                    climaCidade.imagem = ClimaCidade.getImagemClima(ClimaResponse.Description);
+                    climaCidade.temperatura = Convert.ToInt32(ClimaResponse.Temperature);
+                    climaCidade.descricao = char.ToUpper(ClimaResponse.Description[0]) + ClimaResponse.Description.Substring(1);
 
                     ListaCidades.Add(climaCidade);
                 }
@@ -242,9 +235,9 @@ namespace WeatherApp.ViewModel
 
 
             ClimaResponse = await weatherService.GetWeatherAsync(climaCidade.cidade);
-            climaCidade.imagem = ClimaCidade.getImagemClima(ClimaResponse.weather[0].description);
-            climaCidade.temperatura = Convert.ToInt32(ClimaResponse.main.temp);
-            climaCidade.descricao = char.ToUpper(ClimaResponse.weather[0].description[0]) + ClimaResponse.weather[0].description.Substring(1);
+            climaCidade.imagem = ClimaCidade.getImagemClima(ClimaResponse.Description);
+            climaCidade.temperatura = Convert.ToInt32(ClimaResponse.Temperature);
+            climaCidade.descricao = char.ToUpper(ClimaResponse.Description[0]) + ClimaResponse.Description.Substring(1);
 
         }
 
@@ -261,11 +254,11 @@ namespace WeatherApp.ViewModel
                         {
 
                             ClimaResponse = await weatherService.GetWeatherAsync(climaCidade.cidade);
-                            climaCidade.imagem = ClimaCidade.getImagemClima(ClimaResponse.weather[0].description);
-                            climaCidade.temperatura = Convert.ToInt32(ClimaResponse.main.temp);
-                            climaCidade.descricao = char.ToUpper(ClimaResponse.weather[0].description[0]) + ClimaResponse.weather[0].description.Substring(1);
+                            climaCidade.imagem = ClimaCidade.getImagemClima(ClimaResponse.Description);
+                            climaCidade.temperatura = Convert.ToInt32(ClimaResponse.Temperature);
+                            climaCidade.descricao = char.ToUpper(ClimaResponse.Description[0]) + ClimaResponse.Description.Substring(1);
 
-                            Console.WriteLine("ClimaResponse: " + $"{climaCidade.cidade} - {ClimaCidade.getImagemClima(ClimaResponse.weather[0].description)} - {ClimaResponse.main.temp}");
+                            Console.WriteLine("ClimaResponse: " + $"{climaCidade.cidade} - {ClimaCidade.getImagemClima(ClimaResponse.Description)} - {ClimaResponse.Temperature}");
                             Console.WriteLine("CIDADE: " + $"{climaCidade.cidade} - {climaCidade.imagem} - {climaCidade.temperatura}");
                         }
                     }

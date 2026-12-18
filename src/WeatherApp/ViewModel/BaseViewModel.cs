@@ -7,45 +7,33 @@ namespace WeatherApp.ViewModel
     {
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        private bool _carregando;
+        private bool _conteudoVisivel = true;
+
+        public bool Carregando
+        {
+            get => _carregando;
+            set => SetProperty(ref _carregando, value);
+        }
+
+        public bool ConteudoVisivel
+        {
+            get => _conteudoVisivel;
+            set => SetProperty(ref _conteudoVisivel, value);
+        }
+
+        protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-        private bool _Carregando { get; set; }
-
-        public bool Carregando
+        protected bool SetProperty<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
         {
-            get { return _Carregando; }
-            set
-            {
-                if (_Carregando != value)
-                {
-                    _Carregando = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-
-        private bool _ConteudoVisivel { get; set; }
-
-        public bool ConteudoVisivel
-        {
-            get { return _ConteudoVisivel; }
-            set
-            {
-                if (_ConteudoVisivel != value)
-                {
-                    _ConteudoVisivel = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-
-        public BaseViewModel()
-        {
-            this._ConteudoVisivel = true;
-            this._Carregando = false;
+            if (EqualityComparer<T>.Default.Equals(field, value))
+                return false;
+            field = value;
+            OnPropertyChanged(propertyName);
+            return true;
         }
     }
 }

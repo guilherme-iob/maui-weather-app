@@ -1,9 +1,10 @@
-﻿using WeatherApp.Models.OpenWeatherAPI;
+﻿using WeatherApp.DTOs.OpenWeather;
+using WeatherApp.Models;
 
 namespace WeatherApp.Interfaces
 {
     public interface IWeatherService
     {
-        Task<OpenWeatherAPIResponse> GetWeatherAsync(string cityName, CancellationToken cancellationToken = default);
+        Task<WeatherData> GetWeatherAsync(string cityName, CancellationToken cancellationToken = default);
     }
 }
