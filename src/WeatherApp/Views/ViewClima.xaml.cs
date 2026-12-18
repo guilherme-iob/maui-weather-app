@@ -1,7 +1,7 @@
-using AplicativoMAUI.Models;
-using AplicativoMAUI.ViewModel;
+using WeatherApp.Models;
+using WeatherApp.ViewModel;
 
-namespace AplicativoMAUI.Views;
+namespace WeatherApp.Views;
 
 public partial class ViewClima : ContentPage
 {

@@ -1,4 +1,4 @@
-﻿namespace AplicativoMAUI
+﻿namespace WeatherApp
 {
     public partial class App : Application
     {

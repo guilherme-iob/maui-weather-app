@@ -2,7 +2,7 @@
 using Android.Runtime;
 using AndroidX.AppCompat.App;
 
-namespace AplicativoMAUI
+namespace WeatherApp
 {
     [Application]
     public class MainApplication : MauiApplication

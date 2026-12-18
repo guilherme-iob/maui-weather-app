@@ -1,5 +1,5 @@
-﻿using AplicativoMAUI.Models;
-using AplicativoMAUI.Models.OpenWeatherAPI;
+﻿using WeatherApp.Models;
+using WeatherApp.Models.OpenWeatherAPI;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using Microsoft.Maui.Storage;
 
-namespace AplicativoMAUI.ViewModel
+namespace WeatherApp.ViewModel
 {
     public class ClimaViewModel : BaseViewModel
     {

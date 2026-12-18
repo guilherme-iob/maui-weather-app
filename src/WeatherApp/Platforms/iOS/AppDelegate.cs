@@ -1,6 +1,6 @@
 ﻿using Foundation;
 
-namespace AplicativoMAUI
+namespace WeatherApp
 {
     [Register("AppDelegate")]
     public class AppDelegate : MauiUIApplicationDelegate

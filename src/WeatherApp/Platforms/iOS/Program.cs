@@ -1,7 +1,7 @@
 ﻿using ObjCRuntime;
 using UIKit;
 
-namespace AplicativoMAUI
+namespace WeatherApp
 {
     public class Program
     {

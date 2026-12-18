@@ -1,4 +1,4 @@
-﻿using AplicativoMAUI.Models.OpenWeatherAPI;
+﻿using WeatherApp.Models.OpenWeatherAPI;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,7 +8,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using WeatherApp.Configuration;
 
-namespace AplicativoMAUI.Models
+namespace WeatherApp.Models
 {
     public class Clima
     {

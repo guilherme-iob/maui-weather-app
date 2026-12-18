@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 
-namespace AplicativoMAUI
+namespace WeatherApp
 {
     public static class MauiProgram
     {
