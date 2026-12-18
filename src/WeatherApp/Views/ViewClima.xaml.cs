@@ -7,12 +7,11 @@ public partial class ViewClima : ContentPage
 {
     private readonly ClimaViewModel viewModel;
 
-    public ViewClima()
+    public ViewClima(ClimaViewModel viewModel)
     {
         InitializeComponent();
-        viewModel = new ClimaViewModel(new WeatherService());
+        this.viewModel = viewModel;
         BindingContext = viewModel;
-
     }
 
     protected override async void OnAppearing()

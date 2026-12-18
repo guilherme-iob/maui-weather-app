@@ -1,4 +1,8 @@
 ﻿using Microsoft.Extensions.Logging;
+using WeatherApp.Interfaces;
+using WeatherApp.Services;
+using WeatherApp.ViewModel;
+using WeatherApp.Views;
 
 namespace WeatherApp
 {
@@ -19,6 +23,11 @@ namespace WeatherApp
 #if DEBUG
             builder.Logging.AddDebug();
 #endif
+            builder.Services.AddSingleton<HttpClient>();
+            builder.Services.AddSingleton<IWeatherService, WeatherService>();
+
+            builder.Services.AddSingleton<ClimaViewModel>();
+            builder.Services.AddTransient<ViewClima>();
 
             return builder.Build();
         }
