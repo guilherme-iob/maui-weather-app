@@ -1,15 +1,27 @@
-﻿namespace WeatherApp
+﻿using WeatherApp.ViewModel;
+
+namespace WeatherApp
 {
     public partial class App : Application
     {
-        public App()
+        private readonly ClimaViewModel viewModel;
+        public App(ClimaViewModel viewModel)
         {
             InitializeComponent();
+            this.viewModel = viewModel;
         }
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            return new Window(new AppShell());
+            Window window = new(new AppShell());
+
+            window.Activated += async (_, _) => await viewModel.StartUpdatesAsync();
+            window.Resumed += async (_, _) => await viewModel.StartUpdatesAsync();
+
+            window.Stopped += async (_, _) => await viewModel.StopUpdatesAsync();
+            window.Destroying += async (_, _) => await viewModel.StopUpdatesAsync();
+
+            return window;
         }
     }
 }
