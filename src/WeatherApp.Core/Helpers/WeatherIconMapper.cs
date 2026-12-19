@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using WeatherApp.Models;
+using WeatherApp.Core.Models;
 
-namespace WeatherApp.Helpers
+namespace WeatherApp.Core.Helpers
 {
     public static class WeatherIconMapper
     {

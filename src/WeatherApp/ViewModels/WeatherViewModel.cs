@@ -1,8 +1,9 @@
 ﻿using System.Collections.ObjectModel;
 using System.Windows.Input;
 using WeatherApp.Interfaces;
+using WeatherApp.Core.Models;
 using WeatherApp.Models;
-using WeatherApp.Helpers;
+using WeatherApp.Core.Helpers;
 
 namespace WeatherApp.ViewModels
 {

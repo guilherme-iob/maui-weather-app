@@ -1,5 +1,5 @@
 ﻿using WeatherApp.DTOs.OpenWeather;
-using WeatherApp.Models;
+using WeatherApp.Core.Models;
 
 namespace WeatherApp.Interfaces
 {

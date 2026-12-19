@@ -2,7 +2,7 @@
 using WeatherApp.Configuration;
 using WeatherApp.DTOs.OpenWeather;
 using WeatherApp.Interfaces;
-using WeatherApp.Models;
+using WeatherApp.Core.Models;
 
 namespace WeatherApp.Services
 {
