@@ -1,65 +1,35 @@
-name: CI/CD .NET MAUI Android
+name: Continuous Integration
 
 on:
-    push:
-        branches:
-            - master
+  push:
+    branches:
+      - master
+
+  pull_request:
+    branches:
+      - master
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-    build:
-        runs-on: windows-latest
+  test:
+    name: Unit Tests
+    runs-on: ubuntu-latest
 
-        steps:
-            - name: Clonar Repositório
-              uses: actions/checkout@v3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
-            - name: Instalar .NET SDK e MAUI
-              run: |
-                 choco install dotnet-sdk --version 8.0
-                 dotnet --version
-                 dotnet workload install maui
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.101'
 
-            - name: Instalar JDK
-              uses: actions/setup-java@v3
-              with:
-                   distribution: 'temurin'
-                   java-version: '17'
+      - name: Restore dependencies
+        run: dotnet restore tests/WeatherApp.Tests/WeatherApp.Tests.csproj
 
-            - name: Incrementar versão automaticamente
-              run: |
-                $csproj = "AplicativoMAUI.csproj"
-                $buildId = ${{ github.run_number }}
-                (Get-Content $csproj) -replace '<ApplicationVersion>\d+</ApplicationVersion>', "<ApplicationVersion>$buildId</ApplicationVersion>" | Set-Content $csproj
-
-            - name: Build do App MAUI (Android)
-              run: |
-                   dotnet publish -f net8.0-android -c Release -o bin/Release/net8.0-android/publish/
-
-            
-            - name: Restaurar Keystore (Windows)
-              shell: pwsh
-              run: |
-                [System.Convert]::FromBase64String("${{ secrets.KEYSTORE_BASE64 }}") | Set-Content -Path appkeystore.jks -AsByteStream
-
-            - name: Assinar APK/AAB
-              run: jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore appkeystore.jks -storepass "${{ secrets.KEYSTORE_PASSWORD }}" -keypass "${{ secrets.KEY_PASSWORD }}" bin/Release/net8.0-android/publish/com.companyname.aplicativomaui.aab mauiapp
-              
-
-            - name: Incrementar versão automaticamente
-              run: |
-                $csproj = "AplicativoMAUI.csproj"
-                $buildId = ${{ github.run_number }}
-                (Get-Content $csproj) -replace '<ApplicationVersion>\d+</ApplicationVersion>', "<ApplicationVersion>1.0.$buildId</ApplicationVersion>" | Set-Content $csproj
-                (Get-Content $csproj) -replace '<ApplicationVersionCode>\d+</ApplicationVersionCode>', "<ApplicationVersionCode>$buildId</ApplicationVersionCode>" | Set-Content $csproj
-
-            - name: Upload para Google Play Console
-              uses: r0adkll/upload-google-play@v1
-              with:
-                  serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}
-                  packageName: "com.companyname.aplicativomaui" 
-                  releaseFiles: "bin/Release/net8.0-android/publish/*.aab"
-                  track: internal 
-                  status: completed
-                  verbose: true
-                  
-            
+      - name: Run unit tests
+        run: dotnet test tests/WeatherApp.Tests/WeatherApp.Tests.csproj --configuration Release --no-restore
