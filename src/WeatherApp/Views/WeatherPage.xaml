@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:views="clr-namespace:WeatherApp.Views"
+             xmlns:vm="clr-namespace:WeatherApp.ViewModels"
+             xmlns:models="clr-namespace:WeatherApp.Models"
              x:Class="WeatherApp.Views.WeatherPage"
+             x:DataType="vm:WeatherViewModel"
              Shell.TitleColor="Black"
              Shell.ForegroundColor="Black"
              Title="Clima">
@@ -40,7 +42,7 @@
                         SelectionMode="None">
 
             <CollectionView.ItemTemplate>
-                <DataTemplate>
+                <DataTemplate x:DataType="models:CityWeatherItem">
 
                     <Border Margin="10"
                             Padding="15"
@@ -92,7 +94,7 @@
                                          BackgroundColor="Transparent"
                                          Padding="0"
                                          VerticalOptions="End"
-                                         Command="{Binding Path=BindingContext.RemoveCityCommand, Source={RelativeSource AncestorType={x:Type views:WeatherPage}}}"
+                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WeatherViewModel}}, Path=RemoveCityCommand}"
                                          CommandParameter="{Binding .}"/>
 
                         </Grid>
