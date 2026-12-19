@@ -63,7 +63,7 @@ jobs:
           dotnet build src/WeatherApp/WeatherApp.csproj
           -f net11.0-android
           -t:InstallAndroidDependencies
-          -p:TargetFrameworks=net11.0-android
+          -p:BuildAndroidOnly=true
           "-p:AndroidSdkDirectory=$env:ANDROID_HOME"
           "-p:JavaSdkDirectory=$env:JAVA_HOME"
           -p:AcceptAndroidSDKLicenses=true
@@ -74,6 +74,6 @@ jobs:
           dotnet build src/WeatherApp/WeatherApp.csproj
           -f net11.0-android
           -c Release
-          -p:TargetFrameworks=net11.0-android
+          -p:BuildAndroidOnly=true
           "-p:AndroidSdkDirectory=$env:ANDROID_HOME"
           "-p:JavaSdkDirectory=$env:JAVA_HOME"
