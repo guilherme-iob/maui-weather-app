@@ -1,11 +1,11 @@
-﻿using WeatherApp.ViewModel;
+﻿using WeatherApp.ViewModels;
 
 namespace WeatherApp
 {
     public partial class App : Application
     {
-        private readonly ClimaViewModel viewModel;
-        public App(ClimaViewModel viewModel)
+        private readonly WeatherViewModel viewModel;
+        public App(WeatherViewModel viewModel)
         {
             InitializeComponent();
             this.viewModel = viewModel;

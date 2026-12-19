@@ -8,7 +8,7 @@
 
     <FlyoutItem FlyoutDisplayOptions="AsMultipleItems">
         <Tab Title="Clima" Icon="pouco_nublado.png">
-            <ShellContent ContentTemplate="{DataTemplate views:ViewClima}"/>
+            <ShellContent ContentTemplate="{DataTemplate views:WeatherPage}"/>
         </Tab>
     </FlyoutItem>
 </Shell>

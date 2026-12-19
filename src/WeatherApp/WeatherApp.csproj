@@ -73,4 +73,10 @@
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Compile Update="Views\WeatherPage.xaml.cs">
+	    <DependentUpon>WeatherPage.xaml</DependentUpon>
+	  </Compile>
+	</ItemGroup>
+
 </Project>

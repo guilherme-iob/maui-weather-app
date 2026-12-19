@@ -1,16 +1,13 @@
 using WeatherApp.Services;
-using WeatherApp.ViewModel;
+using WeatherApp.ViewModels;
 
 namespace WeatherApp.Views;
 
-public partial class ViewClima : ContentPage
+public partial class WeatherPage : ContentPage
 {
-    private readonly ClimaViewModel viewModel;
-
-    public ViewClima(ClimaViewModel viewModel)
+    public WeatherPage(WeatherViewModel viewModel)
     {
         InitializeComponent();
-        this.viewModel = viewModel;
         BindingContext = viewModel;
     }
 
