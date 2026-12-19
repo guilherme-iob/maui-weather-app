@@ -19,13 +19,6 @@ namespace WeatherApp.ViewModels
         private readonly SemaphoreSlim _lifecycleLock = new(1,1);
         private readonly SemaphoreSlim _updateLock = new(1,1);
 
-        private string _description = string.Empty;
-        public string Description
-        {
-            get => _description;
-            set => SetProperty(ref _description, value);
-        }
-
         private string _cityQuery = string.Empty;
         public string CityQuery
         {
@@ -33,22 +26,11 @@ namespace WeatherApp.ViewModels
             set => SetProperty(ref _cityQuery, value);
         }
 
-        private string _weatherIconFileName = string.Empty;
-        public string WeatherIconFileName
-        {
-            get => _weatherIconFileName;
-            set => SetProperty(ref _weatherIconFileName, value);
-        }
-
         public ObservableCollection<CityWeatherItem> Cities { get; } = new();
-
-        public ICommand RefreshWeatherCommand { get; }
 
         public ICommand AddCityCommand { get; }
 
         public ICommand RemoveCityCommand { get; }
-
-        public ICommand RefreshCityCommand { get; }
 
         public WeatherViewModel(IWeatherService weatherService, IDialogService dialogService, ICityStorageService cityStorageService)
         {
@@ -56,21 +38,8 @@ namespace WeatherApp.ViewModels
             this._dialogService = dialogService;
             this._cityStorageService = cityStorageService;
 
-            RefreshWeatherCommand = new Command(async () => await RefreshWeatherAsync());
             AddCityCommand = new Command(async () => await AddCityAsync());
             RemoveCityCommand = new Command<CityWeatherItem>(async (cityName) => await RemoveCityAsync(cityName));
-
-            RefreshCityCommand = new Command<CityWeatherItem>(async cityName =>
-            {
-                try
-                {
-                    await RefreshCityAsync(cityName);
-                }
-                catch
-                {
-                    await dialogService.ShowAlertAsync("Erro", "Não foi possível atualizar a cidade.");
-                }
-            });
         }
 
         private void LoadSavedCities()
@@ -102,22 +71,6 @@ namespace WeatherApp.ViewModels
                 IsBusy = false;
                 IsContentVisible = true;
             }
-        }
-
-        private async Task RefreshWeatherAsync()
-        {
-            try
-            {
-                WeatherData weather = await _weatherService.GetWeatherAsync(CityQuery);
-
-                Description = weather.Description;
-                WeatherIconFileName = WeatherIconMapper.GetImage(weather);
-            }
-            catch (Exception ex)
-            {
-                await _dialogService.ShowAlertAsync("Erro", $"Falha ao Buscar dados:\n{ex.Message}", "Ok");
-            }
-
         }
 
         private async Task AddCityAsync()
