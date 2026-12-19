@@ -52,7 +52,7 @@ namespace WeatherApp.ViewModels
             {
                 foreach(string cityName in _cityStorageService.LoadCities())
                 {
-                    string normalizedName = NormalizeCityName(cityName);
+                    string normalizedName = CityNameNormalizer.Normalize(cityName);
                     if(string.IsNullOrWhiteSpace(normalizedName)) continue;
 
                     if(Cities.Any(c => c.CityName.Equals(normalizedName, StringComparison.OrdinalIgnoreCase))) continue;
@@ -76,7 +76,7 @@ namespace WeatherApp.ViewModels
 
         private async Task AddCityAsync()
         {
-            string cityName = NormalizeCityName(CityQuery);
+            string cityName = CityNameNormalizer.Normalize(CityQuery);
 
             try
             {
@@ -202,11 +202,6 @@ namespace WeatherApp.ViewModels
                 await _dialogService.ShowAlertAsync("Erro", $"Falha ao atualizar dados:\n{ex.Message}", "Ok");
             }
 
-        }
-
-        private static string NormalizeCityName(string? cityName)
-        {
-            return string.Join(" ", (cityName ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         }
 
         private static void ApplyWeatherData(CityWeatherItem cityName, WeatherData weather)
