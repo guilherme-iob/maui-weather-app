@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.Windows.Input;
+using WeatherApp.Core.Interfaces;
 using WeatherApp.Interfaces;
 using WeatherApp.Core.Models;
 using WeatherApp.Models;

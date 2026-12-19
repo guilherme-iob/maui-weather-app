@@ -1,18 +1,19 @@
 ﻿using System.Text.Json;
-using WeatherApp.Configuration;
-using WeatherApp.DTOs.OpenWeather;
-using WeatherApp.Interfaces;
+using WeatherApp.Core.DTOs.OpenWeather;
+using WeatherApp.Core.Interfaces;
 using WeatherApp.Core.Models;
 
-namespace WeatherApp.Services
+namespace WeatherApp.Core.Services
 {
     public class WeatherService : IWeatherService
     {
         private readonly HttpClient httpClient;
+        private readonly IOpenWeatherApiKeyProvider _apiKeyProvider;
 
-        public WeatherService(HttpClient httpClient)
+        public WeatherService(HttpClient httpClient, IOpenWeatherApiKeyProvider apiKeyProvider)
         {
             this.httpClient = httpClient;
+            this._apiKeyProvider = apiKeyProvider;
         }
 
         public async Task<WeatherData> GetWeatherAsync(string cityName, CancellationToken cancellationToken = default)
@@ -22,7 +23,7 @@ namespace WeatherApp.Services
                 throw new ArgumentException("Nome de cidade inválido.", nameof(cityName));
             }
 
-            string apiKey = await ApiConfiguration.GetOpenWeatherApiKeyAsync();
+            string apiKey = await _apiKeyProvider.GetOpenWeatherApiKeyAsync(cancellationToken);
             string city = Uri.EscapeDataString(cityName.Trim());
 
             string url = $"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={apiKey}&units=metric&lang=pt";

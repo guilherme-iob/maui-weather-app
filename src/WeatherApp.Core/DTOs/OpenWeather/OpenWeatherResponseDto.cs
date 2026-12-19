@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace WeatherApp.DTOs.OpenWeather
+namespace WeatherApp.Core.DTOs.OpenWeather
 {
     public class OpenWeatherResponseDto
     {
@@ -14,6 +14,7 @@ namespace WeatherApp.DTOs.OpenWeather
     public class WeatherConditionDto
     {
         [JsonPropertyName("id")]
+        [JsonRequired]
         public int Id { get; set; }
 
         [JsonPropertyName("main")]
@@ -29,12 +30,16 @@ namespace WeatherApp.DTOs.OpenWeather
     public class WeatherTemperatureDto
     {
         [JsonPropertyName("temp")]
+        [JsonRequired]
         public double Temperature { get; set; }
         [JsonPropertyName("feels_like")]
+        [JsonRequired]
         public double FeelsLike { get; set; }
         [JsonPropertyName("temp_min")]
+        [JsonRequired]
         public double MinTemperature { get; set; }
         [JsonPropertyName("temp_max")]
+        [JsonRequired]
         public double MaxTemperature { get; set; }
     }
 

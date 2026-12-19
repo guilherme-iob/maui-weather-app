@@ -3,6 +3,9 @@ using WeatherApp.Interfaces;
 using WeatherApp.Services;
 using WeatherApp.ViewModels;
 using WeatherApp.Views;
+using WeatherApp.Configuration;
+using WeatherApp.Core.Interfaces;
+using WeatherApp.Core.Services;
 
 namespace WeatherApp
 {
@@ -24,6 +27,7 @@ namespace WeatherApp
             builder.Logging.AddDebug();
 #endif
             builder.Services.AddSingleton<HttpClient>();
+            builder.Services.AddSingleton<IOpenWeatherApiKeyProvider, OpenWeatherApiKeyProvider>();
             builder.Services.AddSingleton<IWeatherService, WeatherService>();
             builder.Services.AddSingleton<IDialogService, DialogService>();
             builder.Services.AddSingleton<ICityStorageService, CityStorageService>();

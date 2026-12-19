@@ -1,7 +1,6 @@
-﻿using WeatherApp.DTOs.OpenWeather;
-using WeatherApp.Core.Models;
+﻿using WeatherApp.Core.Models;
 
-namespace WeatherApp.Interfaces
+namespace WeatherApp.Core.Interfaces
 {
     public interface IWeatherService
     {
