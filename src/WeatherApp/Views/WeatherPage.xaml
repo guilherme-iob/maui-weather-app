@@ -1,65 +1,109 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="WeatherApp.Views.WeatherPage"
              xmlns:views="clr-namespace:WeatherApp.Views"
+             x:Class="WeatherApp.Views.WeatherPage"
              Shell.TitleColor="Black"
              Shell.ForegroundColor="Black"
              Title="Clima">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="120" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
 
-        <VerticalStackLayout>
-            <SearchBar Text="{Binding CityQuery}" FontFamily="Poppins" FontSize="20" Placeholder="Digite o nome de uma cidade" TextTransform="None"/>
+    <Grid RowDefinitions="Auto,*">
 
-            <Button Text="Adicionar Cidade" FontFamily="Poppins" FontAttributes="Bold" FontSize="16" Command="{Binding AddCityCommand}" Margin="10" BackgroundColor="#38b6ff"/>
+        <VerticalStackLayout Grid.Row="0">
+
+            <SearchBar Text="{Binding CityQuery}"
+                       FontFamily="Poppins"
+                       FontSize="20"
+                       Placeholder="Digite o nome de uma cidade"
+                       TextTransform="None"/>
+
+            <Button Text="Adicionar Cidade"
+                    FontFamily="Poppins"
+                    FontAttributes="Bold"
+                    FontSize="16"
+                    Command="{Binding AddCityCommand}"
+                    Margin="10"
+                    BackgroundColor="#38B6FF"/>
+
         </VerticalStackLayout>
 
-        <ActivityIndicator HorizontalOptions="CenterAndExpand" VerticalOptions="CenterAndExpand" 
-                           IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}" 
-                           Grid.Row="1" Grid.Column="0" Color="Black"/>
-        <ScrollView Orientation="Vertical" Grid.Row="1" Grid.Column="0" IsVisible="{Binding IsContentVisible}">
-            <CollectionView ItemsSource="{Binding Cities}">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Frame Margin="10">
-                            <Grid HorizontalOptions="FillAndExpand" VerticalOptions="FillAndExpand">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="0.1*" />
-                                </Grid.RowDefinitions>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="0.2*" />
-                                    <ColumnDefinition Width="0.7*" />
-                                    <ColumnDefinition Width="0.1*" />
-                                </Grid.ColumnDefinitions>
+        <ActivityIndicator Grid.Row="1"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           IsVisible="{Binding IsBusy}"
+                           IsRunning="{Binding IsBusy}"
+                           Color="Black"/>
 
-                                <Image Source="{Binding IconFileName}" VerticalOptions="CenterAndExpand" HorizontalOptions="CenterAndExpand"/>
-                                <VerticalStackLayout Grid.Row="0" Grid.Column="1" Padding="10" HorizontalOptions="FillAndExpand" VerticalOptions="CenterAndExpand">
-                                    <Label Text="{Binding CityName}" FontFamily="Poppins" TextColor="Black" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" FontSize="18" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
-                                    <Label Text="{Binding Description}" FontFamily="Poppins" TextColor="Black" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" FontSize="18" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
-                                    <Label Text="{Binding Temperature, StringFormat='{0}ºC', TargetNullValue='--'}" FontAttributes="Bold" FontFamily="Poppins" FontSize="28" TextColor="Black" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
-                                    
-                                </VerticalStackLayout>
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding Cities}"
+                        IsVisible="{Binding IsContentVisible}"
+                        SelectionMode="None">
 
-                                <VerticalStackLayout Grid.Row="0" Grid.Column="2" HorizontalOptions="CenterAndExpand" VerticalOptions="EndAndExpand">
-                                    <ImageButton Source="remover.png" HeightRequest="30" WidthRequest="30" Margin="10" 
-                                                 Command="{Binding Path=BindingContext.RemoveCityCommand, Source={RelativeSource AncestorType={x:Type views:WeatherPage}}}" 
-                                                 CommandParameter="{Binding .}"/>
-                                </VerticalStackLayout>
-                            </Grid>
-                        </Frame>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
 
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-        </ScrollView>
+                    <Border Margin="10"
+                            Padding="15"
+                            Stroke="#D0D0D0"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 10"
+                            BackgroundColor="White">
+
+                        <Grid ColumnDefinitions="2*,7*,Auto"
+                              ColumnSpacing="10">
+
+                            <Image Grid.Column="0"
+                                   Source="{Binding IconFileName}"
+                                   VerticalOptions="Center"
+                                   HorizontalOptions="Center"
+                                   HeightRequest="60"
+                                   WidthRequest="60"
+                                   Aspect="AspectFit"/>
+
+                            <VerticalStackLayout Grid.Column="1"
+                                                 VerticalOptions="Center"
+                                                 Spacing="5">
+
+                                <Label Text="{Binding CityName}"
+                                       FontFamily="Poppins"
+                                       FontSize="18"
+                                       TextColor="Black"
+                                       HorizontalTextAlignment="Center"/>
+
+                                <Label Text="{Binding Description}"
+                                       FontFamily="Poppins"
+                                       FontSize="18"
+                                       TextColor="Black"
+                                       HorizontalTextAlignment="Center"/>
+
+                                <Label Text="{Binding Temperature, StringFormat='{0} °C', TargetNullValue='--'}"
+                                       FontFamily="Poppins"
+                                       FontAttributes="Bold"
+                                       FontSize="28"
+                                       TextColor="Black"
+                                       HorizontalTextAlignment="Center"/>
+
+                            </VerticalStackLayout>
+
+                            <ImageButton Grid.Column="2"
+                                         Source="remover.png"
+                                         HeightRequest="30"
+                                         WidthRequest="30"
+                                         BackgroundColor="Transparent"
+                                         Padding="0"
+                                         VerticalOptions="End"
+                                         Command="{Binding Path=BindingContext.RemoveCityCommand, Source={RelativeSource AncestorType={x:Type views:WeatherPage}}}"
+                                         CommandParameter="{Binding .}"/>
+
+                        </Grid>
+
+                    </Border>
+
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+        </CollectionView>
+
     </Grid>
 
 </ContentPage>
