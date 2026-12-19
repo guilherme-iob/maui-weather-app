@@ -10,6 +10,7 @@ namespace WeatherApp.ViewModel
     {
         private readonly IWeatherService weatherService;
         private readonly IDialogService dialogService;
+        private readonly ICityStorageService cityStorageService;
 
         private CancellationTokenSource? _refreshCancellation;
         private Task? _refreshTask;
@@ -49,10 +50,11 @@ namespace WeatherApp.ViewModel
 
         public ICommand AtualizarCidadeCommand { get; }
 
-        public ClimaViewModel(IWeatherService weatherService, IDialogService dialogService)
+        public ClimaViewModel(IWeatherService weatherService, IDialogService dialogService, ICityStorageService cityStorageService)
         {
             this.weatherService = weatherService;
             this.dialogService = dialogService;
+            this.cityStorageService = cityStorageService;
 
             AtualizarDadosCommand = new Command(async () => await AtualizarDados());
             AdicionarCidadeCommand = new Command(async () => await AdicionarCidade());
@@ -71,31 +73,29 @@ namespace WeatherApp.ViewModel
             });
         }
 
-        private async Task CarregarDadosSalvosAsync(CancellationToken cancellationToken)
+        private void CarregarDadosSalvos()
         {
             Carregando = true;
             ConteudoVisivel = false;
 
             try
             {
-                for (int cont = 1; Preferences.ContainsKey($"cidade{cont}"); cont++)
+                foreach(string cidade in cityStorageService.LoadCities())
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
+                    string nome = NormalizarNomeCidade(cidade);
+                    if(string.IsNullOrWhiteSpace(nome)) continue;
 
-                    try
+                    if(ListaCidades.Any(c => c.cidade.Equals(nome, StringComparison.OrdinalIgnoreCase))) continue;
+
+                    ListaCidades.Add(new ClimaCidade
                     {
-                        string cidade = Preferences.Get($"cidade{cont}", "");
-                        await AdicionarCidadeAsync(cidade, cancellationToken);
-                    }
-                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                    {
-                        throw;
-                    }
-                    catch
-                    {
-                        Console.WriteLine($"Falha ao carregar cidade {cont}.");
-                    }
+                        cidade = nome,
+                        descricao = "Aguardando atualização...",
+                        imagem = string.Empty
+                    });
                 }
+
+                _citiesLoaded = true;
             }
             finally
             {
@@ -120,43 +120,30 @@ namespace WeatherApp.ViewModel
 
         }
 
-        private async Task<bool> AdicionarCidadeAsync(string? cidade, CancellationToken cancellationToken = default)
-        {
-            cidade = NormalizarNomeCidade(cidade);
-
-            if (string.IsNullOrWhiteSpace(cidade)) throw new ArgumentException("Informe o nome da cidade.");
-
-            if (ListaCidades.Any(obj => NormalizarNomeCidade(obj.cidade).Equals(cidade, StringComparison.OrdinalIgnoreCase)))
-            {
-                return false;
-            }
-
-            WeatherData weather = await weatherService.GetWeatherAsync(cidade, cancellationToken);
-            cancellationToken.ThrowIfCancellationRequested();
-
-            ClimaCidade climaCidade = new()
-            {
-                cidade = cidade
-            };
-
-            AplicarDadosClima(climaCidade, weather);
-            ListaCidades.Add(climaCidade);
-
-            return true;
-        }
-
         private async Task AdicionarCidade()
         {
             string cidade = NormalizarNomeCidade(CidadeEscolhida);
 
             try
             {
-                if (await AdicionarCidadeAsync(cidade))
+                if (!_citiesLoaded) throw new InvalidOperationException();
+                if (string.IsNullOrWhiteSpace(cidade)) return;
+
+                if (ListaCidades.Any(c => c.cidade.Equals(cidade, StringComparison.OrdinalIgnoreCase))) return;
+
+                WeatherData weather = await weatherService.GetWeatherAsync(cidade);
+
+                if (ListaCidades.Any(c => c.cidade.Equals(cidade, StringComparison.OrdinalIgnoreCase))) return;
+
+                ClimaCidade climaCidade = new()
                 {
-                    int index = 1;
-                    while (Preferences.ContainsKey($"cidade{index}")) index++;
-                    Preferences.Set($"cidade{index}", cidade);
-                }
+                    cidade = cidade
+                };
+
+                AplicarDadosClima(climaCidade, weather);
+                cityStorageService.SaveCities(ListaCidades.Select(c => c.cidade).Append(cidade));
+                ListaCidades.Add(climaCidade);
+
             }
             catch (Exception)
             {
@@ -170,19 +157,18 @@ namespace WeatherApp.ViewModel
 
         private async Task RemoverCidade(ClimaCidade climaCidade)
         {
+            if (!_citiesLoaded || climaCidade is null || !ListaCidades.Contains(climaCidade)) return;
 
-            ListaCidades.Remove(climaCidade);
-
-            Preferences.Clear();
-            if (ListaCidades.Count > 0)
+            try
             {
-                int cont = 1;
-                foreach (ClimaCidade cidade in ListaCidades)
-                {
-                    Preferences.Set($"cidade{cont}", NormalizarNomeCidade(cidade.cidade));
-                    cont++;
-                }
+                cityStorageService.SaveCities(ListaCidades.Where(c => c != climaCidade).Select(c => c.cidade));
+                ListaCidades.Remove(climaCidade);
             }
+            catch (Exception)
+            {
+                await dialogService.ShowAlertAsync("Erro", "Não foi possível remover a cidade.");
+            }
+            
         }
 
         private async Task AtualizarDadosCidade(ClimaCidade? climaCidade, CancellationToken cancellationToken = default)
@@ -211,6 +197,29 @@ namespace WeatherApp.ViewModel
             }
         }
 
+        private async Task AtualizarTodasCidadesAsync(CancellationToken cancellationToken)
+        {
+            foreach (ClimaCidade cidade in ListaCidades.ToArray())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                try
+                {
+                    await AtualizarDadosCidade(cidade, cancellationToken);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch
+                {
+                    if (cidade.temperatura is null) cidade.descricao = "Dados indisponíveis";
+
+                    System.Diagnostics.Debug.WriteLine($"Falha ao atualizar dados da cidade {cidade.cidade}.");
+                }
+            }
+        }
+
         private async Task AtualizarDadosListaCidadesAsync(CancellationToken cancellationToken)
         {
 
@@ -218,30 +227,16 @@ namespace WeatherApp.ViewModel
             {
                 if (!_citiesLoaded)
                 {
-                    await CarregarDadosSalvosAsync(cancellationToken);
-                    _citiesLoaded = true;
+                    CarregarDadosSalvos();
                 }
+
+                await AtualizarTodasCidadesAsync(cancellationToken);
 
                 using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1));
 
                 while(await timer.WaitForNextTickAsync(cancellationToken))
                 {
-                    foreach(ClimaCidade cidade in ListaCidades.ToArray())
-                    {
-                        cancellationToken.ThrowIfCancellationRequested();
-                        try
-                        {
-                            await AtualizarDadosCidade(cidade, cancellationToken);
-                        }
-                        catch(OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                        {
-                            throw;
-                        }
-                        catch
-                        {
-                            Console.WriteLine($"Falha ao atualizar dados da cidade {cidade.cidade}.");
-                        }
-                    }
+                    await AtualizarTodasCidadesAsync(cancellationToken);
                 }
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

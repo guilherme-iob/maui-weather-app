@@ -1,62 +1,35 @@
 ﻿using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using WeatherApp.Helpers;
 
 namespace WeatherApp.Models
 {
-    public class ClimaCidade : INotifyPropertyChanged
+    public class ClimaCidade : ObservableObject
     {
-        public event PropertyChangedEventHandler? PropertyChanged;
+        public string cidade { get; set; } = string.Empty;
 
-        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
-
-        public string cidade { get; set; }
-
-        private string Imagem { get; set; }
+        private string _imagem = string.Empty;
 
         public string imagem
         {
-            get { return Imagem; }
-            set
-            {
-                if (Imagem != value)
-                {
-                    Imagem = value;
-                    OnPropertyChanged();
-                }
-            }
+            get => _imagem;
+            set => SetProperty(ref _imagem, value);
         }
 
-        private int Temperatura { get; set; }
+        private int? _temperatura;
 
-        public int temperatura
+        public int? temperatura
         {
-            get { return Temperatura; }
-            set
-            {
-                if (Temperatura != value)
-                {
-                    Temperatura = value;
-                    OnPropertyChanged();
-                }
-            }
+            get => _temperatura;
+            set => SetProperty(ref _temperatura, value);
         }
 
-        private string Descricao { get; set; }
+        private string _descricao = string.Empty;
 
         public string descricao
         {
-            get { return Descricao; }
-            set
-            {
-                if (Descricao != value)
-                {
-                    Descricao = value;
-                    OnPropertyChanged();
-                }
-            }
+            get => _descricao;
+            set => SetProperty(ref _descricao, value);
         }
     }
 }

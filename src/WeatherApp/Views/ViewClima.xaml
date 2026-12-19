@@ -44,7 +44,7 @@
                                 <VerticalStackLayout Grid.Row="0" Grid.Column="1" Padding="10" HorizontalOptions="FillAndExpand" VerticalOptions="CenterAndExpand">
                                     <Label Text="{Binding cidade}" FontFamily="Poppins" TextColor="Black" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" FontSize="18" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
                                     <Label Text="{Binding descricao}" FontFamily="Poppins" TextColor="Black" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" FontSize="18" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
-                                    <Label Text="{Binding temperatura, StringFormat='{0}ºC'}" FontAttributes="Bold" FontFamily="Poppins" FontSize="28" TextColor="Black" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
+                                    <Label Text="{Binding temperatura, StringFormat='{0}ºC', TargetNullValue='--'}" FontAttributes="Bold" FontFamily="Poppins" FontSize="28" TextColor="Black" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
                                     
                                 </VerticalStackLayout>
 

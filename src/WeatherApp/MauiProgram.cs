@@ -26,6 +26,7 @@ namespace WeatherApp
             builder.Services.AddSingleton<HttpClient>();
             builder.Services.AddSingleton<IWeatherService, WeatherService>();
             builder.Services.AddSingleton<IDialogService, DialogService>();
+            builder.Services.AddSingleton<ICityStorageService, CityStorageService>();
 
             builder.Services.AddSingleton<ClimaViewModel>();
             builder.Services.AddTransient<ViewClima>();
