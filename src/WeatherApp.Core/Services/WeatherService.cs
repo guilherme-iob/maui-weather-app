@@ -23,19 +23,42 @@ namespace WeatherApp.Core.Services
                 throw new ArgumentException("Nome de cidade inválido.", nameof(cityName));
             }
 
-            string apiKey = await _apiKeyProvider.GetOpenWeatherApiKeyAsync(cancellationToken);
             string city = Uri.EscapeDataString(cityName.Trim());
 
-            string url = $"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={apiKey}&units=metric&lang=pt";
+            return await GetWeatherByQueryAsync($"q={city}", cancellationToken);
+        }
+
+        public async Task<WeatherData> GetWeatherAsync(double latitude, double longitude, CancellationToken cancellationToken = default)
+        {
+            if(!(latitude >= -90 && latitude <= 90))
+            {
+                throw new ArgumentOutOfRangeException(nameof(latitude), "Latitude deve estar entre -90 e 90.");
+            }
+
+            if(!(longitude >= -180 && longitude <= 180))
+            {
+                throw new ArgumentOutOfRangeException(nameof(longitude), "Longitude deve estar entre -180 e 180.");
+            }
+
+            string query = FormattableString.Invariant($"lat={latitude}&lon={longitude}");
+
+            return await GetWeatherByQueryAsync(query, cancellationToken);
+        }
+
+        private async Task<WeatherData> GetWeatherByQueryAsync(string query, CancellationToken cancellationToken)
+        {
+            string apiKey = await _apiKeyProvider.GetOpenWeatherApiKeyAsync(cancellationToken);
+
+            string url = $"https://api.openweathermap.org/data/2.5/weather?{query}&appid={apiKey}&units=metric&lang=pt";
 
             using HttpResponseMessage response = await httpClient.GetAsync(url, cancellationToken);
             response.EnsureSuccessStatusCode();
             string json = await response.Content.ReadAsStringAsync(cancellationToken);
-            
+
             var dto = JsonSerializer.Deserialize<OpenWeatherResponseDto>(json);
             var condition = dto?.Weather?.FirstOrDefault();
 
-            if(dto?.Main is not { } main || condition is null || 
+            if (dto?.Main is not { } main || condition is null ||
                 string.IsNullOrWhiteSpace(condition?.Description) ||
                 string.IsNullOrWhiteSpace(condition?.Icon))
             {

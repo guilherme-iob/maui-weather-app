@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:WeatherApp.ViewModels"
              xmlns:models="clr-namespace:WeatherApp.Models"
+             xmlns:coreModels="clr-namespace:WeatherApp.Core.Models;assembly=WeatherApp.Core"
              x:Class="WeatherApp.Views.WeatherPage"
              x:DataType="vm:WeatherViewModel"
              Shell.TitleColor="Black"
@@ -18,6 +19,57 @@
                        FontSize="20"
                        Placeholder="Digite o nome de uma cidade"
                        TextTransform="None"/>
+
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding CitySuggestions}"
+                     IsVisible="{Binding HasCitySuggestions}"
+                     Margin="10,0"
+                     Spacing="2">
+
+                <BindableLayout.ItemTemplate>
+
+                    <DataTemplate x:DataType="coreModels:CityLocation">
+
+                        <Border Padding="12,8"
+                            BackgroundColor="#F5F5F5"
+                            Stroke="#D0D0D0"
+                            StrokeShape="RoundRectangle 5">
+
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WeatherViewModel}}, Path=SelectCityCommand}"
+                                    CommandParameter="{Binding .}"/>
+                            </Border.GestureRecognizers>
+
+                            <VerticalStackLayout Spacing="2">
+
+                                <Label Text="{Binding Name}"
+                                   FontFamily="Poppins"
+                                   FontAttributes="Bold"
+                                   FontSize="16"
+                                   TextColor="Black"/>
+
+                                <HorizontalStackLayout Spacing="8">
+
+                                    <Label Text="{Binding Region}"
+                                       FontFamily="Poppins"
+                                       FontSize="12"
+                                       TextColor="Gray"/>
+
+                                    <Label Text="{Binding Country}"
+                                   FontFamily="Poppins"
+                                   FontSize="12"
+                                   TextColor="Gray"/>
+
+                                </HorizontalStackLayout>
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                    </DataTemplate>
+
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
 
             <Button Text="Adicionar Cidade"
                     FontFamily="Poppins"
@@ -70,6 +122,19 @@
                                        FontFamily="Poppins"
                                        FontSize="18"
                                        TextColor="Black"
+                                       HorizontalTextAlignment="Center"/>
+
+                                <Label Text="{Binding LocationDetails}"
+                                       IsVisible="{Binding HasLocationDetails}"
+                                       FontFamily="Poppins"
+                                       FontSize="12"
+                                       TextColor="Gray"
+                                       HorizontalTextAlignment="Center"/>
+                                
+                                <Label Text="{Binding LocalTime, StringFormat='Horário local: {0:HH:mm}', TargetNullValue='Horário local: --:--'}"
+                                       FontFamily="Poppins"
+                                       FontSize="13"
+                                       TextColor="Gray"
                                        HorizontalTextAlignment="Center"/>
 
                                 <Label Text="{Binding Description}"

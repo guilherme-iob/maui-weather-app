@@ -3,13 +3,16 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
 using WeatherApp.Interfaces;
+using WeatherApp.Models;
 
 namespace WeatherApp.Services
 {
     public class CityStorageService : ICityStorageService
     {
-        private const string StorageKey = "saved_cities";
-        public IReadOnlyList<string> LoadCities()
+        private const string StorageKey = "saved_cities_v2";
+        private const string LegacyStorageKey = "saved_cities";
+
+        public IReadOnlyList<SavedCity> LoadCities()
         {
             if (!Preferences.Default.ContainsKey(StorageKey))
             {
@@ -18,34 +21,43 @@ namespace WeatherApp.Services
 
             string json = Preferences.Default.Get(StorageKey, "[]");
 
-            return JsonSerializer.Deserialize<List<string>>(json) ?? new();
+            return JsonSerializer.Deserialize<List<SavedCity>>(json) ?? new();
         }
 
-        public void SaveCities(IEnumerable<string> cities)
+        public void SaveCities(IEnumerable<SavedCity> cities)
         {
             string json = JsonSerializer.Serialize(cities);
             Preferences.Default.Set(StorageKey, json);
         }
 
-        private IReadOnlyList<string> MigrateLegacyCities()
+        private IReadOnlyList<SavedCity> MigrateLegacyCities()
         {
-            List<string> cities = new();
-            for(int i = 1; Preferences.Default.ContainsKey($"cidade{i}"); i++)
+            List<string> cityNames = new();
+            if (Preferences.Default.ContainsKey(LegacyStorageKey))
             {
-                string city = Preferences.Default.Get($"cidade{i}", string.Empty);
+                string json = Preferences.Default.Get(LegacyStorageKey, "[]");
 
-                if (!string.IsNullOrWhiteSpace(city))
+                cityNames = JsonSerializer.Deserialize<List<string>>(json) ?? new();
+            }
+            else
+            {
+                for (int i = 1; Preferences.Default.ContainsKey($"cidade{i}"); i++)
                 {
-                    cities.Add(city);
+                    string city = Preferences.Default.Get($"cidade{i}", string.Empty);
+
+                    if (!string.IsNullOrWhiteSpace(city))
+                    {
+                        cityNames.Add(city);
+                    }
                 }
             }
 
-            SaveCities(cities);
+            List<SavedCity> cities = cityNames
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Select(name => new SavedCity(name))
+                .ToList();
 
-            for(int i=1;Preferences.Default.ContainsKey($"cidade{i}"); i++)
-            {
-                Preferences.Default.Remove($"cidade{i}");
-            }
+            SaveCities(cities);
 
             return cities;
         }

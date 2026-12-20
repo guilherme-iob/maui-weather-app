@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using WeatherApp.Core.Models;
 using WeatherApp.Helpers;
 
 namespace WeatherApp.Models
@@ -30,6 +31,23 @@ namespace WeatherApp.Models
         {
             get => _description;
             set => SetProperty(ref _description, value);
+        }
+
+        public CityLocation? Location { get; init; }
+
+        public string LocationDetails => 
+            Location is null ? 
+            string.Empty : 
+            string.Join(", ", new[] { Location.Region, Location.Country }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
+        public bool HasLocationDetails => !string.IsNullOrWhiteSpace(LocationDetails);
+
+        private DateTimeOffset? _localTime;
+
+        public DateTimeOffset? LocalTime
+        {
+            get => _localTime;
+            set => SetProperty(ref _localTime, value);
         }
     }
 }

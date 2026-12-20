@@ -132,5 +132,65 @@ namespace WeatherApp.Tests.Services
 
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetWeatherAsync("Caxias do Sul", cancellationToken));
         }
+
+        [Fact]
+        public async Task GetWeatherAsync_ReturnsWeatherData_WhenCoordinatesAreValid()
+        {
+            string json = """
+            {
+                "weather": [
+                    {
+                        "id": 800,
+                        "description": "céu limpo",
+                        "icon": "01d"
+                    }
+                ],
+                "main": {
+                    "temp": 25.5,
+                    "feels_like": 26.0,
+                    "temp_min": 23.0,
+                    "temp_max": 28.0
+                }
+            }
+            """;
+
+            using var client = new HttpClient(new FakeHttpMessageHandler(request =>
+            {
+                Assert.Equal(HttpMethod.Get, request.Method);
+                Assert.Contains("lat=-29.1678", request.RequestUri!.Query);
+                Assert.Contains("lon=-51.1794", request.RequestUri.Query);
+
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(json, Encoding.UTF8, "application/json")
+                };
+            }));
+
+            var service = new WeatherService(client, new FakeApiKeyProvider());
+
+            var result = await service.GetWeatherAsync(-29.1678, -51.1794, TestContext.Current.CancellationToken);
+
+            WeatherData expected = new(25.5, 26.0, 23.0, 28.0, 800, "céu limpo", "01d");
+
+            Assert.Equal(expected, result);
+        }
+
+        [Theory]
+        [InlineData(-91, 0, "latitude")]
+        [InlineData(91, 0, "latitude")]
+        [InlineData(0, -181, "longitude")]
+        [InlineData(0, 181, "longitude")]
+        [InlineData(double.NaN, 0, "latitude")]
+        [InlineData(0, double.NaN, "longitude")]
+        public async Task GetWeatherAsync_ThrowsArgumentOutOfRangeException_WhenCoordinatesAreInvalid(double latitude, double longitude, string parameterName)
+        {
+            using var client = new HttpClient(new FakeHttpMessageHandler(_ => throw new InvalidOperationException("Não deveria realizar uma requisição.")));
+
+            var service = new WeatherService(client, new FakeApiKeyProvider());
+
+            var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => service.GetWeatherAsync(latitude, longitude, TestContext.Current.CancellationToken));
+
+            Assert.Equal(parameterName, exception.ParamName);
+        }
     }
 }

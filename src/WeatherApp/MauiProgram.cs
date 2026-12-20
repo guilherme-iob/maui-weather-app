@@ -28,6 +28,7 @@ namespace WeatherApp
 #endif
             builder.Services.AddSingleton<HttpClient>();
             builder.Services.AddSingleton<IOpenWeatherApiKeyProvider, OpenWeatherApiKeyProvider>();
+            builder.Services.AddSingleton<IGeocodingService, GeocodingService>();
             builder.Services.AddSingleton<IWeatherService, WeatherService>();
             builder.Services.AddSingleton<IDialogService, DialogService>();
             builder.Services.AddSingleton<ICityStorageService, CityStorageService>();

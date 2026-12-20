@@ -13,6 +13,7 @@ namespace WeatherApp.ViewModels
         private readonly IWeatherService _weatherService;
         private readonly IDialogService _dialogService;
         private readonly ICityStorageService _cityStorageService;
+        private readonly IGeocodingService _geoCodingService;
 
         private CancellationTokenSource? _refreshCancellation;
         private Task? _refreshTask;
@@ -25,23 +26,61 @@ namespace WeatherApp.ViewModels
         public string CityQuery
         {
             get => _cityQuery;
-            set => SetProperty(ref _cityQuery, value);
+            set
+            {
+                value ??= string.Empty;
+
+                if (_cityQuery == value) return;
+
+                SetProperty(ref _cityQuery, value);
+
+                SelectedCity = null;
+
+                _ = SearchCitiesAsync(value);
+            }
         }
 
         public ObservableCollection<CityWeatherItem> Cities { get; } = new();
 
-        public ICommand AddCityCommand { get; }
+        private CancellationTokenSource? _citySearchCancellation;
+        public ObservableCollection<CityLocation> CitySuggestions { get; } = new();
+        private bool _hasCitySeggestions;
+        public bool HasCitySuggestions
+        {
+            get => _hasCitySeggestions;
+            set => SetProperty(ref _hasCitySeggestions, value);
+        }
+
+        private bool _isAddingCity;
+
+        private CityLocation? _selectedCity;
+
+        public CityLocation? SelectedCity
+        {
+            get => _selectedCity;
+            private set
+            {
+                SetProperty(ref _selectedCity, value);
+                AddCityCommand.ChangeCanExecute();
+            }
+        }
+
+        public Command AddCityCommand { get; }
 
         public ICommand RemoveCityCommand { get; }
 
-        public WeatherViewModel(IWeatherService weatherService, IDialogService dialogService, ICityStorageService cityStorageService)
+        public ICommand SelectCityCommand { get; }
+
+        public WeatherViewModel(IWeatherService weatherService, IDialogService dialogService, ICityStorageService cityStorageService, IGeocodingService geoCodingService)
         {
             this._weatherService = weatherService;
             this._dialogService = dialogService;
             this._cityStorageService = cityStorageService;
+            this._geoCodingService = geoCodingService;
 
-            AddCityCommand = new Command(async () => await AddCityAsync());
+            AddCityCommand = new Command(async () => await AddCityAsync(), () => _citiesLoaded && !_isAddingCity && SelectedCity is not null);
             RemoveCityCommand = new Command<CityWeatherItem>(async (cityName) => await RemoveCityAsync(cityName));
+            SelectCityCommand = new Command<CityLocation>(SelectCity);
         }
 
         private void LoadSavedCities()
@@ -51,22 +90,32 @@ namespace WeatherApp.ViewModels
 
             try
             {
-                foreach(string cityName in _cityStorageService.LoadCities())
+                foreach (SavedCity savedCity in _cityStorageService.LoadCities())
                 {
-                    string normalizedName = CityNameNormalizer.Normalize(cityName);
-                    if(string.IsNullOrWhiteSpace(normalizedName)) continue;
+                    string cityName = savedCity.Location?.Name ?? CityNameNormalizer.Normalize(savedCity.CityName);
 
-                    if(Cities.Any(c => c.CityName.Equals(normalizedName, StringComparison.OrdinalIgnoreCase))) continue;
+                    if (string.IsNullOrWhiteSpace(cityName)) continue;
+
+                    if (savedCity.Location is { } location)
+                    {
+                        if (Cities.Any(c => c.Location?.Id == location.Id)) continue;
+                    }
+                    else
+                    {
+                        if (Cities.Any(c => c.Location is null && c.CityName.Equals(cityName, StringComparison.OrdinalIgnoreCase))) continue;
+                    }
 
                     Cities.Add(new CityWeatherItem
                     {
-                        CityName = normalizedName,
+                        CityName = cityName,
+                        Location = savedCity.Location,
                         Description = "Aguardando atualização...",
                         IconFileName = string.Empty
                     });
                 }
 
                 _citiesLoaded = true;
+                AddCityCommand.ChangeCanExecute();
             }
             finally
             {
@@ -77,28 +126,38 @@ namespace WeatherApp.ViewModels
 
         private async Task AddCityAsync()
         {
-            string cityName = CityNameNormalizer.Normalize(CityQuery);
+            if (!_citiesLoaded || _isAddingCity || SelectedCity is not { } city) return;
+
+            if (Cities.Any(c => c.Location?.Id == city.Id))
+            {
+                await _dialogService.ShowAlertAsync("Aviso", "Essa cidade já foi adicionada.");
+                return;
+            }
+
+            _isAddingCity = true;
+            AddCityCommand.ChangeCanExecute();
 
             try
             {
-                if (!_citiesLoaded) throw new InvalidOperationException();
-                if (string.IsNullOrWhiteSpace(cityName)) return;
-
-                if (Cities.Any(c => c.CityName.Equals(cityName, StringComparison.OrdinalIgnoreCase))) return;
-
-                WeatherData weather = await _weatherService.GetWeatherAsync(cityName);
-
-                if (Cities.Any(c => c.CityName.Equals(cityName, StringComparison.OrdinalIgnoreCase))) return;
+                WeatherData weather = await _weatherService.GetWeatherAsync(city.Latitude, city.Longitude);
 
                 CityWeatherItem cityWeather = new()
                 {
-                    CityName = cityName
+                    CityName = city.Name,
+                    Location = city,
+                    LocalTime = CityTimeHelper.GetLocalTime(city.TimezoneId, DateTimeOffset.UtcNow)
                 };
 
                 ApplyWeatherData(cityWeather, weather);
-                _cityStorageService.SaveCities(Cities.Select(c => c.CityName).Append(cityName));
+
+                _cityStorageService.SaveCities(Cities.Select(c => new SavedCity(c.CityName, c.Location)).Append(new SavedCity(city.Name, city)));
+
                 Cities.Add(cityWeather);
 
+                if (ReferenceEquals(SelectedCity, city))
+                {
+                    CityQuery = string.Empty;
+                }
             }
             catch (Exception)
             {
@@ -106,7 +165,8 @@ namespace WeatherApp.ViewModels
             }
             finally
             {
-                CityQuery = string.Empty;
+                _isAddingCity = false;
+                AddCityCommand.ChangeCanExecute();
             }
         }
 
@@ -116,7 +176,7 @@ namespace WeatherApp.ViewModels
 
             try
             {
-                _cityStorageService.SaveCities(Cities.Where(c => c != cityWeather).Select(c => c.CityName));
+                _cityStorageService.SaveCities(Cities.Where(c => c != cityWeather).Select(c => new SavedCity(c.CityName, c.Location)));
                 Cities.Remove(cityWeather);
             }
             catch (Exception)
@@ -136,7 +196,9 @@ namespace WeatherApp.ViewModels
             {
                 if (!Cities.Contains(cityWeather)) return;
 
-                WeatherData weather = await _weatherService.GetWeatherAsync(cityWeather.CityName, cancellationToken);
+                WeatherData weather = cityWeather.Location is { } location
+                    ? await _weatherService.GetWeatherAsync(location.Latitude, location.Longitude, cancellationToken)
+                    : await _weatherService.GetWeatherAsync(cityWeather.CityName, cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
 
                 if (Cities.Contains(cityWeather))
@@ -157,7 +219,7 @@ namespace WeatherApp.ViewModels
             foreach (CityWeatherItem cityName in Cities.ToArray())
             {
                 cancellationToken.ThrowIfCancellationRequested();
-
+                UpdateLocalTimes();
                 try
                 {
                     await RefreshCityAsync(cityName, cancellationToken);
@@ -233,6 +295,8 @@ namespace WeatherApp.ViewModels
 
         public async Task StopUpdatesAsync()
         {
+            CancelCitySearch();
+
             await _lifecycleLock.WaitAsync();
 
             try
@@ -250,6 +314,83 @@ namespace WeatherApp.ViewModels
             finally
             {
                 _lifecycleLock.Release();
+            }
+        }
+
+        private async Task SearchCitiesAsync(string query)
+        {
+            CancelCitySearch();
+
+            if(string.IsNullOrWhiteSpace(query) || query.Trim().Length < 3)
+            {
+                return;
+            }
+
+            using var cancellation = new CancellationTokenSource();
+            _citySearchCancellation = cancellation;
+            CancellationToken token = cancellation.Token;
+
+            try
+            {
+                await Task.Delay(200, token);
+
+                var cities = await _geoCodingService.SearchCitiesAsync(query, token);
+
+                token.ThrowIfCancellationRequested();
+
+                foreach (CityLocation city in cities)
+                {
+                    CitySuggestions.Add(city);
+                }
+                HasCitySuggestions = CitySuggestions.Count > 0;
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                // Pesquisa cancelada devido a uma nova digitação.
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Falha ao pesquisar cidades: {ex.Message}");
+            }
+            finally
+            {
+                if (ReferenceEquals(_citySearchCancellation, cancellation))
+                {
+                    _citySearchCancellation = null;
+                }
+            }
+        }
+
+        private void CancelCitySearch()
+        {
+            var cancellation = _citySearchCancellation;
+            _citySearchCancellation = null;
+            cancellation?.Cancel();
+            CitySuggestions.Clear();
+            HasCitySuggestions = false;
+        }
+
+        private void SelectCity(CityLocation? city)
+        {
+            if (city is null || !CitySuggestions.Contains(city)) return;
+
+            CancelCitySearch();
+
+            string displayName = string.Join(", ", new[] { city.Name, city.Region, city.Country }
+                .Where(s => !string.IsNullOrWhiteSpace(s)));
+
+            SetProperty(ref _cityQuery, displayName, nameof(CityQuery));
+
+            SelectedCity = city;
+        }
+
+        private void UpdateLocalTimes()
+        {
+            DateTimeOffset utcNow = DateTimeOffset.UtcNow;
+
+            foreach (CityWeatherItem city in Cities)
+            {
+                city.LocalTime = CityTimeHelper.GetLocalTime(city.Location?.TimezoneId, utcNow);
             }
         }
     }

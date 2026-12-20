@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using WeatherApp.Models;
 
 namespace WeatherApp.Interfaces
 {
     public interface ICityStorageService
     {
-        IReadOnlyList<string> LoadCities();
-        void SaveCities(IEnumerable<string> cities);
+        IReadOnlyList<SavedCity> LoadCities();
+        void SaveCities(IEnumerable<SavedCity> cities);
     }
 }
