@@ -57,7 +57,8 @@ namespace WeatherApp.Core.Services
                     Country: result.Country ?? result.CountryCode ?? string.Empty,
                     Latitude: latitude,
                     Longitude: longitude,
-                    TimezoneId: result.TimezoneId
+                    TimezoneId: result.TimezoneId,
+                    Subregion: result.Subregion
                 ));
             }
 

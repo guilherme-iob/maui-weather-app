@@ -65,6 +65,22 @@ namespace WeatherApp.ViewModels
             }
         }
 
+        private bool _isSearchingCities;
+
+        public bool IsSearchingCities
+        {
+            get => _isSearchingCities;
+            private set => SetProperty(ref _isSearchingCities, value);
+        }
+
+        private string _citySearchMessage = string.Empty;
+
+        public string CitySearchMessage
+        {
+            get => _citySearchMessage;
+            private set => SetProperty(ref _citySearchMessage, value);
+        }
+
         public Command AddCityCommand { get; }
 
         public ICommand RemoveCityCommand { get; }
@@ -334,15 +350,25 @@ namespace WeatherApp.ViewModels
             {
                 await Task.Delay(200, token);
 
+                IsSearchingCities = true;
+
                 var cities = await _geoCodingService.SearchCitiesAsync(query, token);
 
                 token.ThrowIfCancellationRequested();
 
-                foreach (CityLocation city in cities)
+                if (!ReferenceEquals(_citySearchCancellation, cancellation)) return;
+
+                foreach (CityLocation city in cities.DistinctBy(c=>c.Id))
                 {
                     CitySuggestions.Add(city);
                 }
+
                 HasCitySuggestions = CitySuggestions.Count > 0;
+
+                if (!HasCitySuggestions)
+                {
+                    CitySearchMessage = "Nenhuma cidade encontrada.";
+                }
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
@@ -350,6 +376,11 @@ namespace WeatherApp.ViewModels
             }
             catch (Exception ex)
             {
+                if (ReferenceEquals(_citySearchCancellation, cancellation))
+                {
+                    CitySearchMessage = "Não foi possível pesquisar cidades.";
+                }
+
                 System.Diagnostics.Debug.WriteLine($"Falha ao pesquisar cidades: {ex.Message}");
             }
             finally
@@ -357,6 +388,7 @@ namespace WeatherApp.ViewModels
                 if (ReferenceEquals(_citySearchCancellation, cancellation))
                 {
                     _citySearchCancellation = null;
+                    IsSearchingCities = false;
                 }
             }
         }
@@ -368,6 +400,8 @@ namespace WeatherApp.ViewModels
             cancellation?.Cancel();
             CitySuggestions.Clear();
             HasCitySuggestions = false;
+            IsSearchingCities = false;
+            CitySearchMessage = string.Empty;
         }
 
         private void SelectCity(CityLocation? city)

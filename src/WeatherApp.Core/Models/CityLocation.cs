@@ -11,6 +11,7 @@ namespace WeatherApp.Core.Models
         string Country,
         double Latitude,
         double Longitude,
-        string? TimezoneId
+        string? TimezoneId,
+        string? Subregion = null
     );
 }

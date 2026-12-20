@@ -14,11 +14,30 @@
 
         <VerticalStackLayout Grid.Row="0">
 
-            <SearchBar Text="{Binding CityQuery}"
+            <SearchBar x:Name="CitySearchBar"
+                       Text="{Binding CityQuery}"
                        FontFamily="Poppins"
                        FontSize="20"
                        Placeholder="Digite o nome de uma cidade"
                        TextTransform="None"/>
+            <ActivityIndicator IsRunning="{Binding IsSearchingCities}"
+                   IsVisible="{Binding IsSearchingCities}"
+                   HeightRequest="25"
+                   Color="#38B6FF"/>
+
+            <Label Text="{Binding CitySearchMessage}"
+                   FontFamily="Poppins"
+                   FontSize="12"
+                   TextColor="Gray"
+                   HorizontalTextAlignment="Center">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label"
+                     Binding="{Binding CitySearchMessage}"
+                     Value="">
+                        <Setter Property="IsVisible" Value="False"/>
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
 
             <VerticalStackLayout BindableLayout.ItemsSource="{Binding CitySuggestions}"
                      IsVisible="{Binding HasCitySuggestions}"
@@ -37,7 +56,8 @@
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WeatherViewModel}}, Path=SelectCityCommand}"
-                                    CommandParameter="{Binding .}"/>
+                                    CommandParameter="{Binding .}"
+                                    Tapped="OnCitySuggestionTapped"/>
                             </Border.GestureRecognizers>
 
                             <VerticalStackLayout Spacing="2">
@@ -130,7 +150,7 @@
                                        FontSize="12"
                                        TextColor="Gray"
                                        HorizontalTextAlignment="Center"/>
-                                
+
                                 <Label Text="{Binding LocalTime, StringFormat='Horário local: {0:HH:mm}', TargetNullValue='Horário local: --:--'}"
                                        FontFamily="Poppins"
                                        FontSize="13"

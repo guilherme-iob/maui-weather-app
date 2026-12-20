@@ -14,7 +14,11 @@ public partial class WeatherPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+    }
 
-
+    private async void OnCitySuggestionTapped(object? sender, TappedEventArgs e)
+    {
+        await CitySearchBar.HideSoftInputAsync(CancellationToken.None);
+        CitySearchBar.Unfocus();
     }
 }

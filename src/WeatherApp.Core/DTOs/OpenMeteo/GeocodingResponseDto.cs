@@ -23,6 +23,9 @@ namespace WeatherApp.Core.DTOs.OpenMeteo
         [JsonPropertyName("admin1")]
         public string? Region { get; set; }
 
+        [JsonPropertyName("admin2")]
+        public string? Subregion { get; set; }
+
         [JsonPropertyName("country")]
         public string? Country { get; set; }
 
