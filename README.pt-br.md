@@ -130,7 +130,7 @@ dotnet test tests/WeatherApp.Tests/WeatherApp.Tests.csproj --configuration Relea
 
 ## Integração contínua
 
-O [workflow do GitHub Actions](.github/workflows/ci-cd.yml) é executado em pushes para a branch `master`, pull requests direcionados à `master` e acionamentos manuais.
+O [workflow do GitHub Actions](.github/workflows/ci-cd.yml) é executado em pushes para a branch `main`, pull requests direcionados à `main` e acionamentos manuais.
 
 1. **Testes unitários (Ubuntu):** Restaura as dependências e executa os testes unitários em configuração Release.
 2. **Build Android (Windows):** Executado somente após a aprovação dos testes. Configura o .NET 11 e o JDK 21, instala o workload do MAUI para Android e as dependências do Android, e compila o aplicativo em configuração Release.

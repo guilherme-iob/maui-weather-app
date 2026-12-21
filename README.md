@@ -130,7 +130,7 @@ dotnet test tests/WeatherApp.Tests/WeatherApp.Tests.csproj --configuration Relea
 
 ## Continuous Integration
 
-The [GitHub Actions workflow](.github/workflows/ci-cd.yml) runs on pushes to the `master` branch, pull requests targeting `master`, and manual dispatch.
+The [GitHub Actions workflow](.github/workflows/ci-cd.yml) runs on pushes to the `main` branch, pull requests targeting `main`, and manual dispatch.
 
 1. **Unit Tests (Ubuntu):** Restores dependencies and runs the unit tests in Release configuration.
 2. **Android Build (Windows):** Runs only after the tests pass. Sets up .NET 11 and JDK 21, installs the MAUI Android workload and Android dependencies, and builds the Android application in Release configuration.
